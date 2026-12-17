@@ -96,4 +96,4 @@ Special shoutout to **[Ali Muhammad Asad](https://github.com/AliMuhammadAsad)** 
 
 ---
 
-<p align="center"><em>Maintained by Azyan AHmed (CE '28)</em></p>
+<p align="center"><em>Maintained by Azyan Ahmed (CE '28)</em></p>
