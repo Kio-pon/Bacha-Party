@@ -42,6 +42,10 @@ Each course folder is organized into clear subfolders based on the available mat
 | **[Database Systems (DBMS)](DBMS/)** | CS 355 / CE 373 | CS · CE |
 | **[Computer Architecture (CA)](CA/)** | CS 330 / CE 321 / EE 371 | CS · CE · EE |
 | **[Signals & Systems (SNS)](SNS/)** | EE 252 / CE 252 | EE · CE |
+| **[Introduction to Electrical & Computer Engineering (IECE)](IECE/)** | EE 100 / CE 100 | EE · CE |
+| **[Electric Circuits 1 (EC1)](EC1/)** | CE 112 / EE 112 | EE · CE |
+| **[Computational Thinking (CT)](CT/)** | CORE 103 | CS · CE · EE |
+| **[Modelling Our World (MoW)](<Modeling Our World (Calc 1)/>)** | CORE 104 | CS · CE · EE |
 | **[Data Communication & Networking (DCN)](DCN/)** | EE 424 / CE 341 | CE · EE |
 | **[Systems Engineering & Project Management (SEPM)](SEPM/)** | ENGR 302 | CE · EE |
 | **[Engineering Design & Innovation (EDI)](EDI/)** | EE 391 / CE 391 | CE · EE |
@@ -101,4 +105,4 @@ Special shoutout to **[Ali Muhammad Asad](https://github.com/AliMuhammadAsad)** 
 
 ---
 
-<p align="center"><em>Maintained by Azyan AHmed (CE '28)</em></p>
+<p align="center"><em>Maintained by Azyan Ahmed (CE '28)</em></p>
