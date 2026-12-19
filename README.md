@@ -42,6 +42,9 @@ Each course folder is organized into clear subfolders based on the available mat
 | **[Database Systems (DBMS)](DBMS/)** | CS 355 / CE 373 | CS · CE |
 | **[Computer Architecture (CA)](CA/)** | CS 330 / CE 321 / EE 371 | CS · CE · EE |
 | **[Signals & Systems (SNS)](SNS/)** | EE 252 / CE 252 | EE · CE |
+| **[Data Communication & Networking (DCN)](DCN/)** | EE 424 / CE 341 | CE · EE |
+| **[Systems Engineering & Project Management (SEPM)](SEPM/)** | ENGR 302 | CE · EE |
+| **[Engineering Design & Innovation (EDI)](EDI/)** | EE 391 / CE 391 | CE · EE |
 
 ---
 
@@ -52,6 +55,7 @@ Each course folder is organized into clear subfolders based on the available mat
 | **[Linear Algebra (LA)](LA/)** | MATH 205 | DSSE · Math |
 | **[Engineering Mathematics (EM)](EM/)** | MATH 202 | CE · EE · Math |
 | **[Probability & Statistics (PNS)](PNS/)** | EE 354 / CE 361 / MATH 310 | DSSE · Math |
+| **[Statistics & Inferencing (SNI)](SNI/)** | CE 362 | CE · EE |
 | **[Water: Science, Society & Policy](Water%20(ENVS%20251)/)** | ENVS 251 / SDP 251 | Natural Science Elective |
 
 ---
@@ -62,6 +66,7 @@ Each course folder is organized into clear subfolders based on the available mat
 |---|---|---|
 | **[Pakistan & Modern South Asia (PAMSA)](PAMSA/)** | CORE 201 / HIST 121 | All Majors |
 | **[Scientific Methods (SM)](SM/)** | CORE 200 | All Majors |
+| **[Jehan-e-Urdu (JEU)](JEU/)** | CORE 121 | All Majors |
 | **[Hikma I (Meaning & Interpretation)](HIKMA/)** | CORE 102 / CORE 111 | All Majors |
 
 ---
