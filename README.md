@@ -44,8 +44,8 @@ Each course folder is organized into clear subfolders based on the available mat
 | **[Signals & Systems (SNS)](SNS/)** | EE 252 / CE 252 | EE · CE |
 | **[Introduction to Electrical & Computer Engineering (IECE)](IECE/)** | EE 100 / CE 100 | EE · CE |
 | **[Electric Circuits 1 (EC1)](EC1/)** | CE 112 / EE 112 | EE · CE |
-| **[Computational Thinking (CT)](CT/)** | | EE · CE |
-| **[Modelling Our World (MoW)](<Modeling Our World (Calc 1)/>)** | | EE · CE |
+| **[Computational Thinking (CT)](CT/)** | CORE 103 | CS · CE · EE |
+| **[Modelling Our World (MoW)](<Modeling Our World (Calc 1)/>)** | CORE 104 | CS · CE · EE |
 ---
 
 ### 📐 iSciM (Integrated Sciences & Mathematics)
