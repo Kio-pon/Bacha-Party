@@ -43,6 +43,9 @@ Each course folder is organized into clear subfolders based on the available mat
 | **[Computer Architecture (CA)](CA/)** | CS 330 / CE 321 / EE 371 | CS · CE · EE |
 | **[Signals & Systems (SNS)](SNS/)** | EE 252 / CE 252 | EE · CE |
 | **[Introduction to Electrical & Computer Engineering (IECE)](IECE/)** | EE 100 / CE 100 | EE · CE |
+| **[Computational Thinking (CT)](CT/)** | | EE · CE |
+| **[Modelling Our World (MoW)](Modeling Our World (Calc 1)/)** | | EE · CE |
+| **[Electric Circuits 1 (EC1)](EC1/)** | CE 112 / EE 112 | EE · CE |
 
 ---
 
