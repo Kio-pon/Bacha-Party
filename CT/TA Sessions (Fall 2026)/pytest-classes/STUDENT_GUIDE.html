@@ -1,0 +1,206 @@
+<html><head><meta charset='utf-8'><style>
+body   { font-family: Georgia, 'Times New Roman', serif; font-size: 11pt;
+         line-height: 1.45; color: #1a1a1a; }
+h1     { font-size: 22pt; color: #1F4E79; margin-bottom: 2pt; }
+h1.sub { font-size: 12pt; color: #555; font-weight: normal; margin-top: 0; }
+h2     { font-size: 15pt; color: #1F4E79; margin-top: 20pt;
+         border-bottom: 1px solid #cfd8e3; padding-bottom: 3pt; }
+h3     { font-size: 12pt; margin-top: 14pt; }
+p      { margin: 7pt 0; text-align: justify; }
+code   { font-family: 'DejaVu Sans Mono', monospace; font-size: 9.5pt;
+         background: #f0f2f5; padding: 1px 3px; }
+pre    { font-family: 'DejaVu Sans Mono', monospace; font-size: 8.5pt;
+         line-height: 1.3; background: #f6f7f9; padding: 7pt 9pt;
+         border: 1px solid #d5d9e0; }
+pre.outbox { background: #fbfbfc; border: none; border-left: 3px solid #b8c2cf; }
+table  { border-collapse: collapse; width: 100%; margin: 8pt 0; font-size: 9pt; }
+td, th { border: 1px solid #c8ccd2; padding: 4pt 6pt; text-align: left;
+         vertical-align: top; }
+td:first-child, th:first-child { white-space: nowrap; }
+td code, th code { background: none; padding: 0; font-size: 8.5pt; }
+th     { background: #eef1f5; }
+ul, ol { margin: 6pt 0 6pt 18pt; }
+li     { margin: 3pt 0; }
+.callout { border: 2px solid #1F4E79; background: #f4f8fc; padding: 9pt;
+           margin: 10pt 0; text-align: center; }
+</style></head><body><h1>pytest and how to read a traceback</h1><h1 class='sub'>A one-hour guide &middot; CS 101 &mdash; Programming Fundamentals</h1><p>Everything in this guide refers to files in the <code>Pytest Classes</code> folder. Most of the tests in there <i>fail on purpose</i>. That is the point: you cannot learn to read an error message from code that works.</p>
+<h2>Before you start</h2>
+<p>Open a terminal <i>in the <code>Pytest Classes</code> folder</i> &mdash; the one containing <code>pytest.ini</code>. Check pytest is there:</p>
+<pre class="shellbox">python3 -m pytest --version</pre>
+<p>If <code>pytest</code> on its own says <i>command not found</i>, always use <code>python3 -m pytest</code> instead. Everything in this guide works either way.</p>
+<h3>The one mistake that wastes the most time</h3>
+<p>Run pytest from the <b>project root</b>. If you <code>cd</code> into a sub-folder and run it there, you get:</p>
+<pre class="outbox">E   ModuleNotFoundError: No module named &#x27;q1&#x27;</pre>
+<p>That is not a bug in your code. That is pytest being unable to find the file you imported. Go back to the root and try again.</p>
+<h2>What a test actually is</h2>
+<p><i>Folder:</i> <code>01_first_run/</code></p>
+<p>A test is a function that makes a claim with <code>assert</code>. If the claim is true the test passes; if it is false pytest tells you exactly how false it was.</p>
+<pre class="shellbox">pytest 01_first_run/test_calculator.py -v</pre>
+<p>Three rules pytest uses to find your tests:</p>
+<ol><li>the <b>file</b> must be named <code>test_something.py</code></li><li>the <b>function</b> must be named <code>test_something()</code></li><li>the function takes no arguments (unless it is asking for a fixture)</li></ol>
+<p>There is no <code>main</code>, no runner, nothing to import. You just write <code>assert</code>.</p>
+<h3>Your first red run</h3>
+<pre class="shellbox">pytest 01_first_run/test_first_failure.py</pre>
+<p>Read the progress line left to right, in run order:</p>
+<pre class="outbox">test_first_failure.py ..F.                                     [100%]</pre>
+<table border="1" cellpadding="5" cellspacing="0" width="100%"><tr><th><b>Symbol</b></th><th><b>Meaning</b></th></tr><tr><td><code>.</code></td><td>passed</td></tr><tr><td><code>F</code></td><td>failed &mdash; the test ran and disagreed with your code</td></tr><tr><td><code>E</code></td><td>error &mdash; something crashed outside the test body</td></tr><tr><td><code>s</code></td><td>skipped</td></tr><tr><td><code>x</code></td><td>xfailed &mdash; expected to fail, and it did</td></tr><tr><td><code>X</code></td><td>xpassed &mdash; expected to fail, but passed</td></tr></table>
+<p>Notice the last test still ran. <b>A failing test does not stop the others.</b></p>
+<p><b>Ask yourself every time:</b> whose fault is it, the test or the code? In this file the code is right and the test is wrong. A red <code>F</code> means the two of them disagree &mdash; your job is to work out which one is lying.</p>
+<h2>The four zones of a failure</h2>
+<p><i>Folder:</i> <code>02_traceback_anatomy/</code></p>
+<pre class="shellbox">pytest 02_traceback_anatomy/test_shop.py</pre>
+<p>Every failure block has the same four zones, always in this order:</p>
+<pre class="outbox">______________________ test_apply_discount _______________________   (1) WHICH test
+
+    def test_apply_discount():                                       (2) THE CODE
+&gt;       assert apply_discount(200, 10) == 180                             &gt; = the line
+E       assert 20.0 == 180                                                    that blew up
+E        +  where 20.0 = apply_discount(200, 10)                          E = the explanation
+
+test_shop.py:23: AssertionError                                      (3) FILE : LINE : ERRORTYPE
+
+=========================== short test summary info ==============
+FAILED test_shop.py::test_apply_discount - assert 20.0 == 180        (4) ONE-LINE RECAP</pre>
+<ul><li><b>Zone 1</b> &mdash; the name of the failing test, boxed in underscores.</li><li><b>Zone 2</b> &mdash; your own code, replayed. <code>&gt;</code> marks the failing line, <code>E</code>         lines are pytest explaining itself.</li><li><b>Zone 3</b> &mdash; <code>file:line:ErrorType</code>. In VS Code this is clickable.</li><li><b>Zone 4</b> &mdash; the summary at the very bottom, one line per failure.</li></ul>
+<h3>When you are in a hurry, read it bottom-up</h3>
+<p>The summary tells you <i>which</i> test, the <code>file:line</code> tells you <i>where</i>, the <code>E</code> lines tell you <i>what</i>.</p>
+<h3>The habit that saves the most time</h3>
+<p>In <code>assert actual == expected</code>:</p>
+<div class="callout"><b>LEFT of <code>==</code> is what your code produced.<br> RIGHT of <code>==</code> is what you wanted.</b></div>
+<p>pytest already printed both. You do not need to add <code>print</code> statements.</p>
+<p>So when you see <code>assert 20.0 == 180</code>, ask what 20 <i>is</i>. It is 10% of 200. The function returned the discount instead of the discounted price &mdash; and you worked that out without opening the file.</p>
+<h3>Two more lessons from this file</h3>
+<p><code>test_cheapest</code> fails with <code>assert 0 == 15</code>. There is no <code>0</code> in the list <code>[40, 15, 90]</code>. Whenever an answer is <code>0</code> and <code>0</code> was never in your data, suspect a variable that was initialised to <code>0</code> and never updated.</p>
+<p><code>test_cheapest_all_negative</code> <i>passes</i> &mdash; on the same broken function. A passing test does not prove your code is correct. It proves your code survived the one case you happened to try.</p>
+<h2>Tracebacks with more than one frame</h2>
+<pre class="shellbox">pytest 02_traceback_anatomy/test_nested_traceback.py</pre>
+<p>When the crash happens several function calls deep, pytest shows the whole chain, separated by dashed lines:</p>
+<pre class="outbox">    def test_checkout_crashes_deep_down():
+&gt;       assert checkout([100.5, 199.5], &quot;0.15&quot;) == 345.0
+test_nested_traceback.py:38:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+test_nested_traceback.py:34: in checkout
+    return total_with_tax(subtotal, rate)
+test_nested_traceback.py:28: in total_with_tax
+    return amount + tax_for(amount, rate)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amount = 300.0, rate = &#x27;0.15&#x27;
+
+    def tax_for(amount, rate):
+&gt;       return amount * rate
+E       TypeError: can&#x27;t multiply sequence by non-int of type &#x27;float&#x27;
+
+test_nested_traceback.py:24: TypeError</pre>
+<p>Read it top to bottom as a story: the test called <code>checkout()</code>, which called <code>total_with_tax()</code>, which called <code>tax_for()</code>, and that is where it died. The last frame is <i>where</i> it crashed; the frames above are <i>how you got there</i>.</p>
+<p><b>But the bug is usually not in the last frame.</b> The last frame is the victim. Look at the line pytest handed you for free:</p>
+<pre class="outbox">amount = 300.0, rate = &#x27;0.15&#x27;</pre>
+<p><code>rate</code> has quotes around it. It is a string. Now walk <i>back up</i> the frames until you find whoever passed a string in. That is your bug.</p>
+<h3>Controlling how much of this you see</h3>
+<table border="1" cellpadding="5" cellspacing="0" width="100%"><tr><td><code>--tb=long</code></td><td>the default: every frame, every local variable</td></tr><tr><td><code>--tb=short</code></td><td>just <code>file:line</code> per frame &mdash; best for a long chain</td></tr><tr><td><code>--tb=line</code></td><td>one line per failure &mdash; best when 40 tests are red</td></tr><tr><td><code>--tb=no</code></td><td>no tracebacks at all, counts only</td></tr></table>
+<h2>The error gallery</h2>
+<p><i>Folder:</i> <code>03_error_gallery/</code></p>
+<pre class="shellbox">pytest 03_error_gallery -v --tb=line</pre>
+<p>Nine failures, one line each &mdash; a menu of every error you will actually hit.</p>
+<p><b>The golden rule: read the LAST line of the traceback first.</b> It names the error type, and each type has a different fix.</p>
+<table border="1" cellpadding="5" cellspacing="0" width="100%"><tr><th><b>Last&nbsp;line&nbsp;says</b></th><th><b>It means</b></th><th><b>Look at</b></th></tr><tr><td><code>AssertionError:&nbsp;assert&nbsp;7&nbsp;==&nbsp;8</code></td><td>ran fine, wrong answer</td><td>your logic; nothing crashed</td></tr><tr><td><code>NameError: name &#x27;totl&#x27;...</code></td><td>a name Python never saw</td><td>a typo, or use before creation</td></tr><tr><td><code>TypeError: ... &#x27;str&#x27; and &#x27;int&#x27;</code></td><td>two datatypes that don&#x27;t mix</td><td>a missing <code>int()</code>/<code>float()</code> around <code>input()</code></td></tr><tr><td><code>ValueError: invalid literal for int()</code></td><td>right operation, impossible value</td><td>the value in quotes at the end</td></tr><tr><td><code>ZeroDivisionError</code></td><td>you divided by zero</td><td>the divisor &mdash; can it ever be 0?</td></tr><tr><td><code>IndexError:&nbsp;index&nbsp;out&nbsp;of&nbsp;range</code></td><td>no such position</td><td><code>len()</code>; the last index is <code>len-1</code></td></tr><tr><td><code>KeyError:&nbsp;&#x27;Physics&#x27;</code></td><td>no such dictionary key</td><td>spelling and capitalisation</td></tr><tr><td><code>AttributeError: &#x27;int&#x27; has no &#x27;upper&#x27;</code></td><td>wrong method for that type</td><td>is the variable the type you think?</td></tr><tr><td><code>assert 0.30000000000000004 == 0.3</code></td><td>float rounding &mdash; normal</td><td>use <code>pytest.approx()</code></td></tr></table>
+<h3>The two you will meet most</h3>
+<p><b>TypeError after <code>input()</code>.</b> <code>input()</code> <i>always</i> returns text, even when you typed digits. <code>&quot;18&quot; + 1</code> is a TypeError. Wrap it: <code>int(input())</code> or <code>float(input())</code>.</p>
+<p><b>Floats are not exact.</b> <code>0.1 + 0.2</code> really is <code>0.30000000000000004</code>. Nothing is broken &mdash; binary cannot store <code>0.1</code> exactly, the same way decimal cannot store 1/3 exactly. Never use <code>==</code> on decimals:</p>
+<pre class="shellbox">assert 0.1 + 0.2 == pytest.approx(0.3)</pre>
+<h3>When pytest cannot even read your file</h3>
+<p>There is a third kind of red, and it looks completely different:</p>
+<pre class="shellbox">cp 03_error_gallery/collection_error_demo/broken_syntax.py.txt \
+   03_error_gallery/collection_error_demo/test_broken_syntax.py
+pytest 03_error_gallery/collection_error_demo</pre>
+<pre class="outbox">==================== ERRORS ====================
+______ ERROR collecting test_broken_syntax.py ______
+E     IndentationError: expected an indented block after &#x27;if&#x27; statement
+!!!!!!!! Interrupted: 1 error during collection !!!!!!!!</pre>
+<p>Learn these three words, they point at three different problems:</p>
+<table border="1" cellpadding="5" cellspacing="0" width="100%"><tr><td><code>FAILED</code></td><td>the test ran and disagreed with your code &mdash; <b>logic</b></td></tr><tr><td><code>ERROR</code></td><td>the test could not run at all &mdash; <b>setup / import</b></td></tr><tr><td><code>collecting</code> / <code>Interrupted</code></td><td>pytest could not import the file &mdash; <b>syntax</b></td></tr></table>
+<p><b><code>0 tests ran</code> is the giveaway.</b> If you see that, stop reading your logic &mdash; you have a syntax or import error. Delete the copied file afterwards.</p>
+<h2>The flags worth knowing</h2>
+<p><i>Folder:</i> <code>04_flags_lab/</code></p>
+<p>Run each of these against <code>04_flags_lab</code> and watch what changes.</p>
+<h3>How much output do I want?</h3>
+<table border="1" cellpadding="5" cellspacing="0" width="100%"><tr><td><code>-v</code></td><td>one line per test, with its name</td></tr><tr><td><code>-q</code></td><td>quiet &mdash; dots and counts only</td></tr><tr><td><code>--tb=short</code>, <code>--tb=line</code>, <code>--tb=no</code></td><td>shorter and shorter tracebacks</td></tr><tr><td><code>-l</code></td><td>show local variable values at the point of failure</td></tr><tr><td><code>-s</code></td><td>let <code>print()</code> through (passing tests hide it by default)</td></tr><tr><td><code>-rA</code></td><td>give a reason for every result, including skips</td></tr></table>
+<h3>Which tests do I want to run?</h3>
+<table border="1" cellpadding="5" cellspacing="0" width="100%"><tr><td><code>pytest&nbsp;path/test_x.py</code></td><td>one file</td></tr><tr><td><code>pytest&nbsp;test_x.py::test_name</code></td><td>one test (<code>::</code> means &ldquo;inside&#x27;&#x27;)</td></tr><tr><td><code>-k&nbsp;&quot;maths&quot;</code></td><td>every test with <code>maths</code> in the name</td></tr><tr><td><code>-k&nbsp;&quot;string&nbsp;or&nbsp;slow&quot;</code></td><td><code>or</code>, <code>and</code>, <code>not</code> all work</td></tr><tr><td><code>-m&nbsp;slow</code></td><td>tests <i>marked</i> <code>@pytest.mark.slow</code></td></tr><tr><td><code>--collect-only</code></td><td>list the tests without running them</td></tr></table>
+<h3>I only care about what is broken</h3>
+<table border="1" cellpadding="5" cellspacing="0" width="100%"><tr><td><code>-x</code></td><td>stop at the first failure</td></tr><tr><td><code>--maxfail=2</code></td><td>stop after two</td></tr><tr><td><code>--lf</code></td><td>re-run only what failed last time</td></tr><tr><td><code>--ff</code></td><td>failures first, then everything else</td></tr><tr><td><code>--durations=3</code></td><td>the three slowest tests</td></tr></table>
+<h3>The combination you will actually live in</h3>
+<pre class="shellbox">pytest -x -q --tb=short</pre>
+<p><i>&ldquo;Stop at the first problem, keep it short, show me enough to fix it.&#x27;&#x27;</i> Then fix one thing and run <code>pytest --lf</code>. That loop takes one second.</p>
+<h3>parametrize: your input/output table, in code</h3>
+<p>Every PW file starts with a table of inputs and expected outputs. <code>@pytest.mark.parametrize</code> <i>is</i> that table:</p>
+<pre class="shellbox">@pytest.mark.parametrize(&quot;marks, expected&quot;, [
+    (95, &quot;A&quot;),
+    (90, &quot;A&quot;),
+    (89, &quot;B&quot;),
+    (0,  &quot;F&quot;),
+])
+def test_grade_table(marks, expected):
+    assert grade(marks) == expected</pre>
+<p>Each row becomes its <i>own</i> test, with its own pass/fail and its own name:</p>
+<pre class="outbox">test_grade_table[95-A]  PASSED
+test_grade_table[89-B]  FAILED</pre>
+<p>The bit in square brackets is the row that failed, so you instantly know which input broke it. To re-run just that one:</p>
+<pre class="shellbox">pytest &quot;04_flags_lab/test_flags_playground.py::test_grade_table[89-B]&quot;</pre>
+<p><b>One catch:</b> pytest cannot fit a whole list into a name, so it numbers them instead &mdash; <code>marks0</code> is the first row, <code>marks3</code> the fourth, counting from zero. Simple values still show themselves.</p>
+<h2>Bug hunt</h2>
+<p><i>Folder:</i> <code>05_debug_workshop/</code></p>
+<p>Five scripts in <code>student_code/</code>, written in exactly your PW2 format: hardcoded variables at the top, <code>print</code> at the end.</p>
+<p>Every one of them passes the three rows in its own comment table. Every one of them is still wrong. The tests try inputs the table never tried. That is the whole argument for automated testing: testing by hand means testing the three cases you already thought of.</p>
+<pre class="shellbox">pytest 05_debug_workshop -x --tb=short</pre>
+<p><code>-x</code> stops at the first failure so you fix one bug at a time. After each fix:</p>
+<pre class="shellbox">pytest 05_debug_workshop --lf</pre>
+<p>Work through <code>q1</code>, <code>q4</code>, <code>q6</code>, <code>q7</code>, <code>q10</code> in order. Each failure has a different <i>shape</i>, and the shape tells you the kind of bug:</p>
+<table border="1" cellpadding="5" cellspacing="0" width="100%"><tr><th><b>What&nbsp;you&nbsp;see</b></th><th><b>What it means</b></th></tr><tr><td><code>assert &#x27;NO CRIT&#x27; == &#x27;CRIT&#x27;</code></td><td>wrong answer &mdash; your condition is off</td></tr><tr><td><code>assert &#x27;0&#x27; == &#x27;1&#x27;</code></td><td>wrong answer &mdash; suspect <code>//</code> vs <code>/</code></td></tr><tr><td><code>assert &#x27;&#x27; == &#x27;Pickup Allowed&#x27;</code></td><td><b>your program printed nothing</b> &mdash; a missing branch</td></tr><tr><td>the&nbsp;script&#x27;s&nbsp;own&nbsp;traceback</td><td>the script <i>crashed</i> &mdash; read its last line</td></tr></table>
+<p>Empty quotes on the left are worth memorising. An <code>if</code>/<code>elif</code> chain with no <code>else</code> lets some inputs fall off the end, and nothing happens at all.</p>
+<p>Target: <b>21 passed</b>.</p>
+<h2>The real lab format</h2>
+<p><i>Folder:</i> <code>06_lab_format/</code></p>
+<p>This is how your actual labs arrive:</p>
+<ul><li><b><code>qN.py</code></b> &mdash; you write the function, under <code># WRITE YOUR CODE HERE</code></li><li><b><code>test_qN.py</code></b> &mdash; the marker&#x27;s tests. <b>You do not edit this file.</b></li></ul>
+<p>Two things to notice in <code>qN.py</code>. The function <code>return</code>s instead of printing &mdash; that is what makes it testable. And the <code>if __name__ == &quot;__main__&quot;:</code> block at the bottom only runs when you run that file <i>directly</i>; pytest imports the file, so your scratch prints stay out of the tests.</p>
+<pre class="shellbox">pytest 06_lab_format/test_q1.py -v     # all green - this is what green looks like
+pytest 06_lab_format/test_q2.py -v     # four different failure shapes</pre>
+<h3>Hidden testcases and the wall of hex</h3>
+<p>Lab tests have visible cases and hidden ones. Hidden ones compare SHA-256 fingerprints so you cannot read the answer off the screen. When one fails:</p>
+<pre class="outbox">E  assert &#x27;4e07408562...&#x27; == &#x27;9f76b7b5f2...&#x27;</pre>
+<p>That looks useless. It is not &mdash; it tells you three things:</p>
+<ol><li>your function <i>ran</i> (otherwise you would see a TypeError instead)</li><li>it returned the <b>wrong value</b> for an input you cannot see</li><li>so go back to the <i>visible</i> cases and find the <b>edge case they         skipped</b></li></ol>
+<p>Hidden cases almost always test an edge the visible ones missed. Check, in this order: the empty input, zero, negatives, capital letters, and a single item.</p>
+<h3>Four failure shapes in one file</h3>
+<table border="1" cellpadding="5" cellspacing="0" width="100%"><tr><td><code>assert&nbsp;20&nbsp;==&nbsp;20.0</code></td><td><i>passes!</i> <code>==</code> compares value, not type</td></tr><tr><td><code>assert&nbsp;15&nbsp;==&nbsp;20.0</code></td><td>a wrong answer &mdash; pure logic bug</td></tr><tr><td><code>ZeroDivisionError</code></td><td>a crash &mdash; you never considered the empty list</td></tr><tr><td><code>assert&nbsp;0&nbsp;==&nbsp;None</code></td><td>suspect a counter initialised to 0 and never updated</td></tr></table>
+<h2>Datatypes and strings</h2>
+<p><i>Folder:</i> <code>07_datatypes_strings/</code></p>
+<div class="callout"><b>LOOK AT THE QUOTES.</b><br>[4pt] <code>assert &#x27;5&#x27; == 5</code>  quotes on <i>one</i> side  = a <b>type</b> problem<br> <code>assert 5 == 6</code>  no quotes  = a <b>value</b> problem<br> <code>assert &#x27;5&#x27; == &#x27;6&#x27;</code>  quotes on <i>both</i> sides  = a <b>value</b> problem</div>
+<p>Two seconds of looking at quotes saves twenty minutes of guessing.</p>
+<h3>When two strings look identical</h3>
+<p>pytest prints a character-level diff:</p>
+<pre class="outbox">E   AssertionError: assert &#x27;Hello World&#x27; == &#x27;Hello world&#x27;
+E     - Hello world
+E     ?       ^
+E     + Hello World
+E     ?       ^</pre>
+<p><code>-</code> is what you <i>wanted</i>, <code>+</code> is what you <i>got</i>, and \^ points at the exact character. When two strings look the same to your eye, the difference is a capital letter, a trailing space, or a missing full stop. This is why your assignment output gets marked wrong when it &ldquo;looks right&#x27;&#x27;.</p>
+<h3>Things that catch everyone once</h3>
+<ul><li>Counting starts at <b>0</b>. <code>&quot;Karachi&quot;[0]</code> is <code>K</code>, and the last         character is at <code>len-1</code>, or just <code>[-1]</code>.</li><li>An <b>empty string has no positions at all</b> &mdash; not even <code>[0]</code>.         This is behind half the <code>IndexError</code>s in this course.</li><li>Slicing <code>[start:stop]</code> <b>excludes</b> <code>stop</code>. And slicing never         crashes: <code>&quot;Karachi&quot;[100:200]</code> is just <code>&quot;&quot;</code>.</li><li>Strings are <b>immutable</b>. <code>word.upper()</code> returns a <i>new</i>         string; if you do not assign it back, nothing changed.</li><li><code>int()</code> <b>chops</b>, <code>round()</code> rounds. <code>int(3.99)</code> is 3.</li><li><code>int(&quot;3.5&quot;)</code> raises <code>ValueError</code>. Go through <code>float</code> first.</li><li>A function with no <code>return</code> gives back <code>None</code>. So         <code>assert None == 42</code> means <b>you forgot the return statement</b>.</li></ul>
+<h2>Lists and loops</h2>
+<p><i>Folder:</i> <code>08_lists_loops/</code></p>
+<h3>pytest compares lists for you</h3>
+<pre class="outbox">E   assert [1, 2, 3, 4] == [1, 2, 99, 4]
+E     At index 2 diff: 3 != 99</pre>
+<p><code>At index 2 diff</code> gives you the exact position, so you never have to count along the line yourself.</p>
+<h3>Debugging a loop without a single print statement</h3>
+<pre class="shellbox">pytest 08_lists_loops/test_loops.py -k &quot;off_by_one&quot; -l</pre>
+<p><code>-l</code> prints every local variable at the moment of failure. For a loop that means you see what the counter and the accumulator actually held. In <code>test_off_by_one_at_the_start</code> you will see <code>i</code> starting at <code>1</code> and never touching <code>0</code>. <b>That is the bug, printed for you.</b></p>
+<p>Compare the two off-by-one tests side by side &mdash; same family, different symptom:</p>
+<table border="1" cellpadding="5" cellspacing="0" width="100%"><tr><td>a&nbsp;wrong&nbsp;number</td><td>your loop bounds are slightly off</td></tr><tr><td><code>IndexError</code></td><td>your loop bounds are off <i>the end</i></td></tr></table>
+<h3>The loop bugs in this folder</h3>
+<ul><li><code>range(1, len(x))</code> skips position 0. Prefer <code>for item in x</code>         &mdash; no indexes, no off-by-one.</li><li><code>range(len(x) + 1)</code> walks one step past the end: <code>IndexError</code>.</li><li>Resetting the accumulator <i>inside</i> the outer loop. Symptom: your         answer equals the last row instead of the total.</li><li>Removing items from a list while looping over it makes the loop skip         elements. Loop over a copy: <code>for n in numbers[:]</code>.</li><li><code>x.sort()</code> sorts in place and returns <code>None</code>; <code>sorted(x)</code>         returns a new list. <code>assert None == [...]</code> means you mixed them up.</li><li><code>b = a</code> does <i>not</i> copy a list &mdash; both names point at the same         one. Use <code>a.copy()</code> or <code>a[:]</code>.</li><li>A <code>while</code> loop needs three things or it runs forever: a starting         value, a condition, and something inside that <i>changes</i> the value.</li></ul>
+<h2>The five things to remember</h2>
+<ol><li>Read the <b>last line</b> of the traceback first &mdash; it names the error         type, and the type tells you what kind of bug you have.</li><li>In <code>assert a == b</code>, <b>left is what you got, right is what you         wanted.</b></li><li><b>Check the quotes.</b> Quotes on one side only is a type problem, not         a value problem.</li><li><code>FAILED</code> means your logic is wrong. <code>ERROR</code> or <code>collecting</code>         means your file does not even load &mdash; stop reading your logic.</li><li><code>pytest -x --lf</code> is the loop. Fix one thing, re-run only that thing.</li></ol>
+<p>Full flag reference: <code>CHEATSHEET.md</code>. Expected pass/fail counts for every folder: <code>README.md</code>.</p></body></html>

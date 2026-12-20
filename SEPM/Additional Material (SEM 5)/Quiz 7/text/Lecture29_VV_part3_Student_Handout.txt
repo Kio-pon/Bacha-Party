@@ -1,0 +1,114 @@
+                                                                                                                    Name
+Cheapest method, right order                                                                                                               SHEET · FRONT
+Lecture 29 exercise · in pairs · front
+
+
+   Exercise · in pairs · 11 minutes. Everything here is about EV-4’s accumulator, pictured: 4 segments of 21 modules, each
+   module 8 cells in parallel, a fuse, an orange cable to the drive, and a warning sticker on the lid. The rule numbers in brackets
+   are from the Formula Student rules. Q1 is on this side; Q2, Q3 and Q4 are on the back.
+
+ The five runs (V&V parts 1
+                                        What happens
+ and 2)
+ Switch-on                              The driver switches the car on: pre-charge, the AIRs close, the TSAL lights.
+ BSPD stop                              Hard braking with power: the loop opens and the TS discharges.
+ Cell fault injected                    A cell limit crossed on purpose: the BMS must open the loop.
+ Insulation fault injected              A leak to the chassis on purpose: the IMD must report it.
+ Endurance                              Race pace until the pack is low.
+
+
+   Q1 · INSPECT, ANALYSE, OR ALREADY IN A RUN?                                                                                                   3 minutes
+
+
+
+
+For each item, write the cheapest method that proves it: Inspect (you can see or count it), Analyse (you can calculate it from drawings
+or datasheets), or Already in a run (it is a behaviour). If it is in a run, name the run from the table above.
+ Item                                                                                            Answer (and which run, if a run)
+ 1. The lid carries the yellow lightning-bolt triangle and the words “Always
+ Energized” (EV5.5.16)
+ 2. Each segment stores at most 6 MJ (EV5.3.2)
+ 21 × 8 cells, each 4.2 V full and 2.5 Ah. The rules count a cell's energy as its full voltage
+ times its capacity (EV5.1.2).
+
+ 3. The IMD reports an insulation fault within 30 s (from IN4.1.2)
+
+ 4. TS cables outside an enclosure are orange (EV4.5.8)
+
+ 5. The TSAL flashes red when the TS is active (EV4.10.2)
+
+ 6. The container withstands 40 g forward (EV5.5.8)
+
+ 7. The TS falls below 60 V within 5 s of the loop opening (EV6.1.5)
+
+ 8. The pack is built as 4 segments of 21 modules
+
+
+
+
+ENGR 302 · Systems Engineering and Project Management                                                            Lecture 29 · Verification and validation, part 3
+Cheapest method, right order                                                                                                        SHEET · BACK
+Lecture 29 exercise · back
+
+   Q2 · WHAT MUST EXIST FIRST, AND IN WHAT ORDER?                                                                                        3 minutes
+
+For each run, write the letters of everything from this list that must already exist, built and connected, before the run can happen.
+Then number the runs 1 to 5 in the order you would do them.
+A The BMS board, on its own                                                 E The complete tractive system in the car: accumulator, AIRs, pre-
+                                                                            charge, BMS, IMD and the drive
+B A cell simulator, standing in for the cells                               F The car on stands, wheels off the ground
+C The IMD, on its own                                                       G The BSPD and its brake sensor, wired
+D A high-voltage bench supply and a resistor box                            H The finished car, a driver and a track
+
+ Run                                 What must exist (letters)                                                                            Order
+ Switch-on
+
+ Endurance
+ Cell fault injected
+
+ BSPD stop
+ Insulation fault injected
+
+
+   THE COVERAGE MATRIX                                                                                           part of EV-4’s accumulator plan
+
+Each row is one check. Each column is one way of proving checks: the analysis workbook, the inspection sheet, or a run. An X means
+that column proves that check.
+Check                                                      Analysis Inspection Cell fault Insulation fault Switch-on BSPD stop Endurance Rain test
+ 1. Segment voltage at most 120 V                                X
+ 2. The main fuse fitted is the 200 A part                              X
+ 3. Fuse rating not above the HV cable’s (EV3.2.2)
+ 4. Highest cell voltage allowed                                                   X
+ 5. Highest cell temperature allowed                                               X
+ 6. Insulation resistance the IMD accepts                                                       X
+ 7. Peak pre-charge current                                                                                  X
+ 8. Energy the pre-charge resistor absorbs                       X                                           X
+ 9. Pre-charge time                                              X                                           X
+ 10. Coil current to close the AIR                                                                           X
+ 11. Energy the discharge resistor absorbs                       X                                                       X
+ 12. Continuous current                                                                                                              X
+
+
+   Q3 · FIND THE TWO HOLES                                                                                                               2 minutes
+
+One row has no X and one column has no X. Name each, say what it means, and say what you would do about it.
+The row:
+
+
+The column:
+
+
+
+   Q4 · A NEW PRE-CHARGE RESISTOR                                                                                                        3 minutes
+
+The team swaps the pre-charge resistor for one with a different resistance and a different energy rating. Which rows of the matrix
+could this change disturb? Then, reading across those rows, which columns must be redone?
+Rows:
+
+
+Columns to redo:
+
+
+
+ENGR 302 · Systems Engineering and Project Management                                                   Lecture 29 · Verification and validation, part 3
+

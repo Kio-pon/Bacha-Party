@@ -1,0 +1,107 @@
+                                                                                                              Name
+Set the runs                                                                                                                         SHEET · FRONT
+Lecture 28 exercise · in pairs · front
+
+
+     Exercise · in pairs · 10 minutes. The table below is the run matrix from the lecture: one row per check on EV-4's
+     Accumulator, with its worst case from Lecture 26. Read when is the moment in a run when the check is measured. The
+     next four columns say what the check needs from the run; an empty cell means that column does not matter to it. Set
+     by a part is a part tolerance: no run condition reaches it, so it is added by calculation. Answer Q1 and Q2 from this
+     table, and Q3 from the times on the back.
+
+ Check                                          Read when        State of charge   LV supply    AIR coil      Power             Set by a part
+ Peak pre-charge current                        Switch-on        Full
+
+ Energy the pre-charge resistor absorbs         Switch-on        Full                                                           Largest capacitance
+ Coil current to close the AIR                  Switch-on                          Lowest       Hot
+ Current drawn from LV power                    Switch-on                          Lowest
+ Pre-charge time                                Switch-on                                                                       Largest capacitance
+ Time to fall below 60 V                        Loop opens       Full                                                           Largest capacitance
+ Energy the discharge resistor absorbs          Loop opens       Full                                                           Largest capacitance
+
+ Current the AIRs must break                    Loop opens       Low                                          Full power
+ Continuous current                             Driving          Low                                          48 kW
+
+ Peak current                                   Driving          Low                                          68 kW peak
+
+  A · Switch-on                                                              B · BSPD stop
+  Full pack, LV supply at its lowest, AIR coil hot (heat-soaked first).      The loop opened by the BSPD, from a full pack.
+
+
+  C · Endurance                                                              D · Calculate
+  Race pace (48 kW, 68 kW peaks) until the pack is low; loop                 Only a part sets this worst case; no run condition changes it.
+  opened at the end, at full power.
+
+
+     The rule. Two checks read at the same moment can share one run unless one column asks for opposite ends (Full against Low).
+     Worst cases in different columns are all set at once.
+
+
+     Q1 · CAN THESE TWO CHECKS SHARE ONE RUN?                                                                                              4 minutes
+
+Each pair is read at the same moment of a run. Read across their two rows in the table. Write one answer per pair: One run: they
+need the same settings, One run: set both columns at once, or Two runs: opposite ends of one column.
+      Pair (both read at the same moment)                                     Answer
+ a     Peak pre-charge current + Current drawn from LV power
+
+ b     Time to fall below 60 V + Current the AIRs must break
+
+ c     Peak pre-charge current + Energy the pre-charge resistor
+       absorbs
+
+ d     Energy the discharge resistor absorbs + Current the AIRs must
+       break
+ e     Energy the pre-charge resistor absorbs + Coil current to close the
+       AIR
+ f     Time to fall below 60 V + Energy the discharge resistor absorbs
+
+
+
+
+ENGR 302 · Systems Engineering and Project Management                                                      Lecture 28 · Verification and validation, part 2
+Set the runs                                                                                                                   SHEET · BACK
+Lecture 28 exercise · back
+
+     Q2 · WHICH RUN SITS AT EACH CHECK'S WORST CASE?                                                                               3 minutes
+
+Runs A to D are on the front. For each check, write the run whose settings reach its worst case. Write D if only a part sets its worst
+case, so no run can.
+
+ Check                                                                  Run: A, B, C or D
+ Coil current to close the AIR
+
+ Pre-charge time
+
+ Energy the discharge resistor absorbs
+
+ Current the AIRs must break
+
+ Peak current
+
+ Current drawn from LV power
+
+
+     Q3 · FIVE BSPD STOPS: PASS OR FAIL?                                                                                           3 minutes
+
+                                                           The BSPD stop was run five times and the time for the TS to fall below 60
+ BSPD stop         Time to fall below 60 V (s)
+                                                           V was logged each time. The rule says below 60 V within 5 s. Use
+ 1                 3.6                                     Jackson's test (mean and three standard deviations). Does the discharge
+ 2                 4.4                                     pass? Circle one.
+
+ 3                 3.8                                       A. Pass: every run was under 5 s.
+ 4                 4.6
+                                                             B. Pass: 4.1 − 3 × 0.41 = 2.87 s, well under 5 s.
+ 5                 4.1
+
+ Mean              4.1                                       C. Fail: 4.1 + 3 × 0.41 = 5.33 s, over 5 s.
+
+ Std. dev.         0.41                                      D. Can't say: five runs are too few to judge.
+The rule: the TS falls below 60 V within 5 s of the loop
+opening.
+
+
+
+
+ENGR 302 · Systems Engineering and Project Management                                              Lecture 28 · Verification and validation, part 2
+

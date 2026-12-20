@@ -1,0 +1,677 @@
+% ---------------------------------------------------------------
+% pytest & tracebacks - student guide
+% Compile with:   pdflatex STUDENT_GUIDE.tex   (run it twice for the TOC)
+% ---------------------------------------------------------------
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{fancyvrb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\definecolor{shell}{HTML}{F4F4F4}
+\definecolor{rule}{HTML}{BBBBBB}
+\definecolor{accent}{HTML}{1F4E79}
+
+\titleformat{\section}{\Large\bfseries\color{accent}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+
+% a terminal block
+\DefineVerbatimEnvironment{shellbox}{Verbatim}
+  {frame=single,rulecolor=\color{rule},framesep=5pt,
+   fontsize=\small,baselinestretch=1.0,xleftmargin=0pt}
+
+% pytest output, slightly smaller
+\DefineVerbatimEnvironment{outbox}{Verbatim}
+  {frame=leftline,rulecolor=\color{rule},framesep=6pt,
+   fontsize=\footnotesize,baselinestretch=1.0,xleftmargin=4pt}
+
+\newcommand{\cmd}[1]{\texttt{#1}}
+
+\title{\textbf{pytest and how to read a traceback}\\[4pt]
+       \large A one-hour guide}
+\author{CS 101 --- Programming Fundamentals}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent
+Everything in this guide refers to files in the \cmd{Pytest Classes} folder.
+Most of the tests in there \emph{fail on purpose}. That is the point: you cannot
+learn to read an error message from code that works.
+
+\tableofcontents
+\bigskip
+
+% =================================================================
+\section{Before you start}
+
+Open a terminal \emph{in the \cmd{Pytest Classes} folder} --- the one containing
+\cmd{pytest.ini}. Check pytest is there:
+
+\begin{shellbox}
+python3 -m pytest --version
+\end{shellbox}
+
+\noindent
+If \cmd{pytest} on its own says \emph{command not found}, always use
+\cmd{python3 -m pytest} instead. Everything in this guide works either way.
+
+\subsection*{The one mistake that wastes the most time}
+
+Run pytest from the \textbf{project root}. If you \cmd{cd} into a sub-folder and
+run it there, you get:
+
+\begin{outbox}
+E   ModuleNotFoundError: No module named 'q1'
+\end{outbox}
+
+\noindent
+That is not a bug in your code. That is pytest being unable to find the file you
+imported. Go back to the root and try again.
+
+% =================================================================
+\section{What a test actually is}
+\emph{Folder:} \cmd{01\_first\_run/}
+
+A test is a function that makes a claim with \cmd{assert}. If the claim is true
+the test passes; if it is false pytest tells you exactly how false it was.
+
+\begin{shellbox}
+pytest 01_first_run/test_calculator.py -v
+\end{shellbox}
+
+\noindent
+Three rules pytest uses to find your tests:
+
+\begin{enumerate}[nosep,leftmargin=*]
+  \item the \textbf{file} must be named \cmd{test\_something.py}
+  \item the \textbf{function} must be named \cmd{test\_something()}
+  \item the function takes no arguments (unless it is asking for a fixture)
+\end{enumerate}
+
+\noindent
+There is no \cmd{main}, no runner, nothing to import. You just write \cmd{assert}.
+
+\subsection{Your first red run}
+
+\begin{shellbox}
+pytest 01_first_run/test_first_failure.py
+\end{shellbox}
+
+\noindent
+Read the progress line left to right, in run order:
+
+\begin{outbox}
+test_first_failure.py ..F.                                     [100%]
+\end{outbox}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} \\
+\midrule
+\cmd{.} & passed \\
+\cmd{F} & failed --- the test ran and disagreed with your code \\
+\cmd{E} & error --- something crashed outside the test body \\
+\cmd{s} & skipped \\
+\cmd{x} & xfailed --- expected to fail, and it did \\
+\cmd{X} & xpassed --- expected to fail, but passed \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+Notice the last test still ran. \textbf{A failing test does not stop the others.}
+
+\medskip\noindent
+\textbf{Ask yourself every time:} whose fault is it, the test or the code? In
+this file the code is right and the test is wrong. A red \cmd{F} means the two
+of them disagree --- your job is to work out which one is lying.
+
+% =================================================================
+\section{The four zones of a failure}
+\emph{Folder:} \cmd{02\_traceback\_anatomy/}
+
+\begin{shellbox}
+pytest 02_traceback_anatomy/test_shop.py
+\end{shellbox}
+
+\noindent
+Every failure block has the same four zones, always in this order:
+
+\begin{outbox}
+______________________ test_apply_discount _______________________   (1) WHICH test
+
+    def test_apply_discount():                                       (2) THE CODE
+>       assert apply_discount(200, 10) == 180                             > = the line
+E       assert 20.0 == 180                                                    that blew up
+E        +  where 20.0 = apply_discount(200, 10)                          E = the explanation
+
+test_shop.py:23: AssertionError                                      (3) FILE : LINE : ERRORTYPE
+
+=========================== short test summary info ==============
+FAILED test_shop.py::test_apply_discount - assert 20.0 == 180        (4) ONE-LINE RECAP
+\end{outbox}
+
+\begin{description}[leftmargin=1.4cm,style=nextline,nosep]
+  \item[Zone 1] the name of the failing test, boxed in underscores.
+  \item[Zone 2] your own code, replayed. \cmd{>} marks the failing line, \cmd{E}
+        lines are pytest explaining itself.
+  \item[Zone 3] \cmd{file:line:ErrorType}. In VS Code this is clickable.
+  \item[Zone 4] the summary at the very bottom, one line per failure.
+\end{description}
+
+\subsection*{When you are in a hurry, read it bottom-up}
+The summary tells you \emph{which} test, the \cmd{file:line} tells you
+\emph{where}, the \cmd{E} lines tell you \emph{what}.
+
+\subsection*{The habit that saves the most time}
+In \cmd{assert actual == expected}:
+
+\begin{center}
+\fbox{\parbox{0.86\textwidth}{\centering
+\textbf{LEFT of \cmd{==} is what your code produced.\\
+RIGHT of \cmd{==} is what you wanted.}}}
+\end{center}
+
+\noindent
+pytest already printed both. You do not need to add \cmd{print} statements.
+
+\medskip\noindent
+So when you see \cmd{assert 20.0 == 180}, ask what 20 \emph{is}. It is 10\% of
+200. The function returned the discount instead of the discounted price --- and
+you worked that out without opening the file.
+
+\subsection{Two more lessons from this file}
+
+\cmd{test\_cheapest} fails with \cmd{assert 0 == 15}. There is no \cmd{0} in the
+list \cmd{[40, 15, 90]}. Whenever an answer is \cmd{0} and \cmd{0} was never in
+your data, suspect a variable that was initialised to \cmd{0} and never updated.
+
+\medskip\noindent
+\cmd{test\_cheapest\_all\_negative} \emph{passes} --- on the same broken
+function. \textbf{A passing test does not prove your code is correct. It proves
+your code survived the one case you happened to try.}
+
+% =================================================================
+\section{Tracebacks with more than one frame}
+
+\begin{shellbox}
+pytest 02_traceback_anatomy/test_nested_traceback.py
+\end{shellbox}
+
+\noindent
+When the crash happens several function calls deep, pytest shows the whole chain,
+separated by dashed lines:
+
+\begin{outbox}
+    def test_checkout_crashes_deep_down():
+>       assert checkout([100.5, 199.5], "0.15") == 345.0
+test_nested_traceback.py:38:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+test_nested_traceback.py:34: in checkout
+    return total_with_tax(subtotal, rate)
+test_nested_traceback.py:28: in total_with_tax
+    return amount + tax_for(amount, rate)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+amount = 300.0, rate = '0.15'
+
+    def tax_for(amount, rate):
+>       return amount * rate
+E       TypeError: can't multiply sequence by non-int of type 'float'
+
+test_nested_traceback.py:24: TypeError
+\end{outbox}
+
+\noindent
+Read it top to bottom as a story: \emph{the test called \cmd{checkout()}, which
+called \cmd{total\_with\_tax()}, which called \cmd{tax\_for()}, and that is where
+it died.} The last frame is \emph{where} it crashed; the frames above are
+\emph{how you got there}.
+
+\medskip\noindent
+\textbf{But the bug is usually not in the last frame.} The last frame is the
+victim. Look at the line pytest handed you for free:
+
+\begin{outbox}
+amount = 300.0, rate = '0.15'
+\end{outbox}
+
+\noindent
+\cmd{rate} has quotes around it. It is a string. Now walk \emph{back up} the
+frames until you find whoever passed a string in. That is your bug.
+
+\subsection*{Controlling how much of this you see}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\cmd{--tb=long} & the default: every frame, every local variable \\
+\cmd{--tb=short} & just \cmd{file:line} per frame --- best for a long chain \\
+\cmd{--tb=line} & one line per failure --- best when 40 tests are red \\
+\cmd{--tb=no} & no tracebacks at all, counts only \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% =================================================================
+\section{The error gallery}
+\emph{Folder:} \cmd{03\_error\_gallery/}
+
+\begin{shellbox}
+pytest 03_error_gallery -v --tb=line
+\end{shellbox}
+
+\noindent
+Nine failures, one line each --- a menu of every error you will actually hit.
+
+\medskip\noindent
+\textbf{The golden rule: read the LAST line of the traceback first.} It names the
+error type, and each type has a different fix.
+
+\begin{center}
+\small
+\begin{longtable}{@{}p{5.3cm}p{4.2cm}p{5.0cm}@{}}
+\toprule
+\textbf{Last line says} & \textbf{It means} & \textbf{Look at} \\
+\midrule
+\endhead
+\cmd{AssertionError: assert 7 == 8} & ran fine, wrong answer & your logic; nothing crashed \\
+\cmd{NameError: name 'totl'...} & a name Python never saw & a typo, or use before creation \\
+\cmd{TypeError: ... 'str' and 'int'} & two datatypes that don't mix & a missing \cmd{int()}/\cmd{float()} around \cmd{input()} \\
+\cmd{ValueError: invalid literal for int()} & right operation, impossible value & the value in quotes at the end \\
+\cmd{ZeroDivisionError} & you divided by zero & the divisor --- can it ever be 0? \\
+\cmd{IndexError: index out of range} & no such position & \cmd{len()}; the last index is \cmd{len-1} \\
+\cmd{KeyError: 'Physics'} & no such dictionary key & spelling and capitalisation \\
+\cmd{AttributeError: 'int' has no 'upper'} & wrong method for that type & is the variable the type you think? \\
+\cmd{assert 0.30000000000000004 == 0.3} & float rounding --- normal & use \cmd{pytest.approx()} \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\subsection{The two you will meet most}
+
+\textbf{TypeError after \cmd{input()}.} \cmd{input()} \emph{always} returns text,
+even when you typed digits. \cmd{"18" + 1} is a TypeError. Wrap it:
+\cmd{int(input())} or \cmd{float(input())}.
+
+\medskip\noindent
+\textbf{Floats are not exact.} \cmd{0.1 + 0.2} really is
+\cmd{0.30000000000000004}. Nothing is broken --- binary cannot store \cmd{0.1}
+exactly, the same way decimal cannot store $1/3$ exactly. Never use \cmd{==} on
+decimals:
+
+\begin{shellbox}
+assert 0.1 + 0.2 == pytest.approx(0.3)
+\end{shellbox}
+
+\subsection{When pytest cannot even read your file}
+
+There is a third kind of red, and it looks completely different:
+
+\begin{shellbox}
+cp 03_error_gallery/collection_error_demo/broken_syntax.py.txt \
+   03_error_gallery/collection_error_demo/test_broken_syntax.py
+pytest 03_error_gallery/collection_error_demo
+\end{shellbox}
+
+\begin{outbox}
+==================== ERRORS ====================
+______ ERROR collecting test_broken_syntax.py ______
+E     IndentationError: expected an indented block after 'if' statement
+!!!!!!!! Interrupted: 1 error during collection !!!!!!!!
+\end{outbox}
+
+\noindent
+Learn these three words, they point at three different problems:
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\cmd{FAILED} & the test ran and disagreed with your code --- \textbf{logic} \\
+\cmd{ERROR} & the test could not run at all --- \textbf{setup / import} \\
+\cmd{collecting} / \cmd{Interrupted} & pytest could not import the file --- \textbf{syntax} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+\textbf{\cmd{0 tests ran} is the giveaway.} If you see that, stop reading your
+logic --- you have a syntax or import error. Delete the copied file afterwards.
+
+% =================================================================
+\section{The flags worth knowing}
+\emph{Folder:} \cmd{04\_flags\_lab/}
+
+Run each of these against \cmd{04\_flags\_lab} and watch what changes.
+
+\subsection*{How much output do I want?}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\cmd{-v} & one line per test, with its name \\
+\cmd{-q} & quiet --- dots and counts only \\
+\cmd{--tb=short}, \cmd{--tb=line}, \cmd{--tb=no} & shorter and shorter tracebacks \\
+\cmd{-l} & show local variable values at the point of failure \\
+\cmd{-s} & let \cmd{print()} through (passing tests hide it by default) \\
+\cmd{-rA} & give a reason for every result, including skips \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Which tests do I want to run?}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\cmd{pytest path/test\_x.py} & one file \\
+\cmd{pytest test\_x.py::test\_name} & one test (\cmd{::} means ``inside'') \\
+\cmd{-k "maths"} & every test with \cmd{maths} in the name \\
+\cmd{-k "string or slow"} & \cmd{or}, \cmd{and}, \cmd{not} all work \\
+\cmd{-m slow} & tests \emph{marked} \cmd{@pytest.mark.slow} \\
+\cmd{--collect-only} & list the tests without running them \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{I only care about what is broken}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\cmd{-x} & stop at the first failure \\
+\cmd{--maxfail=2} & stop after two \\
+\cmd{--lf} & re-run only what failed last time \\
+\cmd{--ff} & failures first, then everything else \\
+\cmd{--durations=3} & the three slowest tests \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{The combination you will actually live in}
+\begin{shellbox}
+pytest -x -q --tb=short
+\end{shellbox}
+\noindent
+\emph{``Stop at the first problem, keep it short, show me enough to fix it.''}
+Then fix one thing and run \cmd{pytest --lf}. That loop takes one second.
+
+\subsection{parametrize: your input/output table, in code}
+
+Every PW file starts with a table of inputs and expected outputs.
+\cmd{@pytest.mark.parametrize} \emph{is} that table:
+
+\begin{shellbox}
+@pytest.mark.parametrize("marks, expected", [
+    (95, "A"),
+    (90, "A"),
+    (89, "B"),
+    (0,  "F"),
+])
+def test_grade_table(marks, expected):
+    assert grade(marks) == expected
+\end{shellbox}
+
+\noindent
+Each row becomes its \emph{own} test, with its own pass/fail and its own name:
+
+\begin{outbox}
+test_grade_table[95-A]  PASSED
+test_grade_table[89-B]  FAILED
+\end{outbox}
+
+\noindent
+The bit in square brackets is the row that failed, so you instantly know which
+input broke it. To re-run just that one:
+
+\begin{shellbox}
+pytest "04_flags_lab/test_flags_playground.py::test_grade_table[89-B]"
+\end{shellbox}
+
+\noindent
+\textbf{One catch:} pytest cannot fit a whole list into a name, so it numbers
+them instead --- \cmd{marks0} is the first row, \cmd{marks3} the fourth,
+counting from zero. Simple values still show themselves.
+
+% =================================================================
+\section{Bug hunt}
+\emph{Folder:} \cmd{05\_debug\_workshop/}
+
+Five scripts in \cmd{student\_code/}, written in exactly your PW2 format:
+hardcoded variables at the top, \cmd{print} at the end.
+
+\medskip\noindent
+\textbf{Every one of them passes the three rows in its own comment table. Every
+one of them is still wrong.} The tests try inputs the table never tried. That is
+the whole argument for automated testing: testing by hand means testing the three
+cases you already thought of.
+
+\begin{shellbox}
+pytest 05_debug_workshop -x --tb=short
+\end{shellbox}
+
+\noindent
+\cmd{-x} stops at the first failure so you fix one bug at a time. After each fix:
+
+\begin{shellbox}
+pytest 05_debug_workshop --lf
+\end{shellbox}
+
+\noindent
+Work through \cmd{q1}, \cmd{q4}, \cmd{q6}, \cmd{q7}, \cmd{q10} in order. Each
+failure has a different \emph{shape}, and the shape tells you the kind of bug:
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{What you see} & \textbf{What it means} \\
+\midrule
+\cmd{assert 'NO CRIT' == 'CRIT'} & wrong answer --- your condition is off \\
+\cmd{assert '0' == '1'} & wrong answer --- suspect \cmd{//} vs \cmd{/} \\
+\cmd{assert '' == 'Pickup Allowed'} & \textbf{your program printed nothing} --- a missing branch \\
+the script's own traceback & the script \emph{crashed} --- read its last line \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+Empty quotes on the left are worth memorising. An \cmd{if}/\cmd{elif} chain with
+no \cmd{else} lets some inputs fall off the end, and nothing happens at all.
+
+\medskip\noindent
+Target: \textbf{21 passed}.
+
+% =================================================================
+\section{The real lab format}
+\emph{Folder:} \cmd{06\_lab\_format/}
+
+This is how your actual labs arrive:
+
+\begin{description}[leftmargin=2.2cm,style=nextline,nosep]
+  \item[\cmd{qN.py}] you write the function, under \cmd{\# WRITE YOUR CODE HERE}
+  \item[\cmd{test\_qN.py}] the marker's tests. \textbf{You do not edit this file.}
+\end{description}
+
+\noindent
+Two things to notice in \cmd{qN.py}. The function \cmd{return}s instead of
+printing --- that is what makes it testable. And the
+\cmd{if \_\_name\_\_ == "\_\_main\_\_":} block at the bottom only runs when you
+run that file \emph{directly}; pytest imports the file, so your scratch prints
+stay out of the tests.
+
+\begin{shellbox}
+pytest 06_lab_format/test_q1.py -v     # all green - this is what green looks like
+pytest 06_lab_format/test_q2.py -v     # four different failure shapes
+\end{shellbox}
+
+\subsection{Hidden testcases and the wall of hex}
+
+Lab tests have visible cases and hidden ones. Hidden ones compare SHA-256
+fingerprints so you cannot read the answer off the screen. When one fails:
+
+\begin{outbox}
+E  assert '4e07408562...' == '9f76b7b5f2...'
+\end{outbox}
+
+\noindent
+That looks useless. It is not --- it tells you three things:
+
+\begin{enumerate}[nosep,leftmargin=*]
+  \item your function \emph{ran} (otherwise you would see a TypeError instead)
+  \item it returned the \textbf{wrong value} for an input you cannot see
+  \item so go back to the \emph{visible} cases and find the \textbf{edge case they
+        skipped}
+\end{enumerate}
+
+\noindent
+Hidden cases almost always test an edge the visible ones missed. Check, in this
+order: the empty input, zero, negatives, capital letters, and a single item.
+
+\subsection{Four failure shapes in one file}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\cmd{assert 20 == 20.0} & \emph{passes!} \cmd{==} compares value, not type \\
+\cmd{assert 15 == 20.0} & a wrong answer --- pure logic bug \\
+\cmd{ZeroDivisionError} & a crash --- you never considered the empty list \\
+\cmd{assert 0 == None} & suspect a counter initialised to 0 and never updated \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% =================================================================
+\section{Datatypes and strings}
+\emph{Folder:} \cmd{07\_datatypes\_strings/}
+
+\begin{center}
+\fbox{\parbox{0.86\textwidth}{\centering\textbf{LOOK AT THE QUOTES.}\\[4pt]
+\cmd{assert '5' == 5} \quad quotes on \emph{one} side \quad = a \textbf{type} problem\\
+\cmd{assert 5 == 6} \quad no quotes \quad = a \textbf{value} problem\\
+\cmd{assert '5' == '6'} \quad quotes on \emph{both} sides \quad = a \textbf{value} problem}}
+\end{center}
+
+\medskip\noindent
+Two seconds of looking at quotes saves twenty minutes of guessing.
+
+\subsection{When two strings look identical}
+
+pytest prints a character-level diff:
+
+\begin{outbox}
+E   AssertionError: assert 'Hello World' == 'Hello world'
+E     - Hello world
+E     ?       ^
+E     + Hello World
+E     ?       ^
+\end{outbox}
+
+\noindent
+\cmd{-} is what you \emph{wanted}, \cmd{+} is what you \emph{got}, and \cmd{\^{}}
+points at the exact character. When two strings look the same to your eye, the
+difference is a capital letter, a trailing space, or a missing full stop. This is
+why your assignment output gets marked wrong when it ``looks right''.
+
+\subsection{Things that catch everyone once}
+
+\begin{itemize}[nosep,leftmargin=*]
+  \item Counting starts at \textbf{0}. \cmd{"Karachi"[0]} is \cmd{K}, and the last
+        character is at \cmd{len-1}, or just \cmd{[-1]}.
+  \item An \textbf{empty string has no positions at all} --- not even \cmd{[0]}.
+        This is behind half the \cmd{IndexError}s in this course.
+  \item Slicing \cmd{[start:stop]} \textbf{excludes} \cmd{stop}. And slicing never
+        crashes: \cmd{"Karachi"[100:200]} is just \cmd{""}.
+  \item Strings are \textbf{immutable}. \cmd{word.upper()} returns a \emph{new}
+        string; if you do not assign it back, nothing changed.
+  \item \cmd{int()} \textbf{chops}, \cmd{round()} rounds. \cmd{int(3.99)} is 3.
+  \item \cmd{int("3.5")} raises \cmd{ValueError}. Go through \cmd{float} first.
+  \item A function with no \cmd{return} gives back \cmd{None}. So
+        \cmd{assert None == 42} means \textbf{you forgot the return statement}.
+\end{itemize}
+
+% =================================================================
+\section{Lists and loops}
+\emph{Folder:} \cmd{08\_lists\_loops/}
+
+\subsection{pytest compares lists for you}
+
+\begin{outbox}
+E   assert [1, 2, 3, 4] == [1, 2, 99, 4]
+E     At index 2 diff: 3 != 99
+\end{outbox}
+
+\noindent
+\cmd{At index 2 diff} gives you the exact position, so you never have to count
+along the line yourself.
+
+\subsection{Debugging a loop without a single print statement}
+
+\begin{shellbox}
+pytest 08_lists_loops/test_loops.py -k "off_by_one" -l
+\end{shellbox}
+
+\noindent
+\cmd{-l} prints every local variable at the moment of failure. For a loop that
+means you see what the counter and the accumulator actually held. In
+\cmd{test\_off\_by\_one\_at\_the\_start} you will see \cmd{i} starting at
+\cmd{1} and never touching \cmd{0}. \textbf{That is the bug, printed for you.}
+
+\medskip\noindent
+Compare the two off-by-one tests side by side --- same family, different symptom:
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+a wrong number & your loop bounds are slightly off \\
+\cmd{IndexError} & your loop bounds are off \emph{the end} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{The loop bugs in this folder}
+
+\begin{itemize}[nosep,leftmargin=*]
+  \item \cmd{range(1, len(x))} skips position 0. Prefer \cmd{for item in x}
+        --- no indexes, no off-by-one.
+  \item \cmd{range(len(x) + 1)} walks one step past the end: \cmd{IndexError}.
+  \item Resetting the accumulator \emph{inside} the outer loop. Symptom: your
+        answer equals the last row instead of the total.
+  \item Removing items from a list while looping over it makes the loop skip
+        elements. Loop over a copy: \cmd{for n in numbers[:]}.
+  \item \cmd{x.sort()} sorts in place and returns \cmd{None}; \cmd{sorted(x)}
+        returns a new list. \cmd{assert None == [...]} means you mixed them up.
+  \item \cmd{b = a} does \emph{not} copy a list --- both names point at the same
+        one. Use \cmd{a.copy()} or \cmd{a[:]}.
+  \item A \cmd{while} loop needs three things or it runs forever: a starting
+        value, a condition, and something inside that \emph{changes} the value.
+\end{itemize}
+
+% =================================================================
+\section{The five things to remember}
+
+\begin{enumerate}[leftmargin=*]
+  \item Read the \textbf{last line} of the traceback first --- it names the error
+        type, and the type tells you what kind of bug you have.
+  \item In \cmd{assert a == b}, \textbf{left is what you got, right is what you
+        wanted.}
+  \item \textbf{Check the quotes.} Quotes on one side only is a type problem, not
+        a value problem.
+  \item \cmd{FAILED} means your logic is wrong. \cmd{ERROR} or \cmd{collecting}
+        means your file does not even load --- stop reading your logic.
+  \item \cmd{pytest -x --lf} is the loop. Fix one thing, re-run only that thing.
+\end{enumerate}
+
+\vfill
+\noindent\rule{\linewidth}{0.4pt}\\
+\small
+Full flag reference: \cmd{CHEATSHEET.md}. Expected pass/fail counts for every
+folder: \cmd{README.md}.
+
+\end{document}
