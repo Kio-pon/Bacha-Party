@@ -49,10 +49,10 @@ Each course folder is organized into clear subfolders based on the available mat
 | **[Data Communication & Networking (DCN)](DCN/)** | EE 424 / CE 341 | CE · EE |
 | **[Systems Engineering & Project Management (SEPM)](SEPM/)** | ENGR 302 | CE · EE |
 | **[Engineering Design & Innovation (EDI)](EDI/)** | EE 391 / CE 391 | CE · EE |
-| **[Data Structures & Algorithms (DSA)](DSA/)** | CS 102 | CS · CE |
-| **[Discrete Mathematics (DM)](DM/)** | — | — |
+| **[Data Structures & Algorithms (DSA)](DSA/)** | CS 102 | CS · CE · EE |
+| **[Discrete Mathematics (DM)](DM/)** | CS/MATH 113 | CS · CE |
 | **[Basic Electronics (BE)](BE/)** | EE 211 / CE 211 | EE · CE |
-| **[Engineering Workshop](<Engineering Workshop/>)** | — | — |
+| **[Engineering Workshop](<Engineering Workshop/>)** | ENGR 291L | CS · CE · EE |
 
 ---
 
