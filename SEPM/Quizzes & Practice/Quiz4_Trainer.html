@@ -1,0 +1,1102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz 4 Drawing Lab</title>
+<style>
+:root{--bg:#f5f4f0;--card:#fff;--ink:#1d2433;--mute:#667085;--line:#3b4252;--acc:#c2410c;--accbg:#fdeee6;--blk:#eef3fb;--blkb:#7f95bd;--io:#3f8f3f;--ok:#15803d;--okbg:#dcfce7;--bad:#dc2626;--badbg:#fee2e2;--amb:#d97706;--sh:#fde9c8;--lp:#e7defa;--or:#d6e6f5;--rm:#efefef;--chip:#fff;--chipb:#cbd2dc;--dot:#d9dce3}
+@media (prefers-color-scheme:dark){:root{--bg:#121418;--card:#1b1e25;--ink:#e6e8ee;--mute:#9aa3b2;--line:#c9d0dc;--acc:#fb923c;--accbg:#3a2417;--blk:#22304a;--blkb:#6f86b3;--io:#2f7d34;--ok:#4ade80;--okbg:#14301f;--bad:#f87171;--badbg:#3a1717;--amb:#fbbf24;--sh:#43361c;--lp:#342b4c;--or:#1d3350;--rm:#262a31;--chip:#252a33;--chipb:#3d4553;--dot:#2b3039}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--chipb);background:var(--card);position:sticky;top:0;z-index:20}
+header b{font-size:16px}
+.sp{flex:1}
+#timer{font-variant-numeric:tabular-nums;font-weight:600}
+#timer.late{color:var(--bad)}
+main{max-width:1320px;margin:0 auto;padding:16px}
+h2{margin:0 0 4px;font-size:19px}
+h3{margin:18px 0 6px;font-size:15px}
+h4{margin:10px 0 4px;color:var(--acc)}
+.sub{color:var(--mute);margin:0 0 12px}
+.mute{color:var(--mute)}
+.tip{font-size:12px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--chipb);border-radius:10px;padding:16px;margin-bottom:14px}
+.card.prose{font-size:15.5px;background:var(--rm)}
+button,select{font:inherit;border:1px solid var(--chipb);background:var(--chip);color:var(--ink);border-radius:8px;padding:6px 13px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.on{background:var(--accbg);border-color:var(--acc)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.mode{text-align:left;padding:14px;border-radius:10px;height:100%}
+.mode b{display:block;font-size:15px;margin-bottom:4px}
+.mode span{color:var(--mute);font-size:13px}
+.qhead{display:flex;gap:8px;align-items:center;font-size:13px;position:sticky;top:50px;z-index:15;background:var(--bg);padding:6px 0}
+.bar{height:5px;background:var(--rm);border-radius:3px;overflow:hidden;margin:4px 0 12px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.q{background:var(--card);border:1px solid var(--chipb);border-radius:10px;padding:16px}
+table.uc{border-collapse:collapse;width:100%;font-size:13px;margin:4px 0 10px}
+table.uc td,table.uc th{border:1px solid var(--chipb);padding:4px 7px;text-align:left;vertical-align:top}
+table.uc th{background:var(--rm);font-weight:600}
+table.uc td.n{width:26px;color:var(--mute);text-align:center}
+table.uc tr.cond td{background:var(--rm);font-size:12.5px}
+.hl tr.sh td:not(.n){background:var(--sh)}.hl tr.lp td:not(.n){background:var(--lp)}.hl tr.or td:not(.n){background:var(--or)}.hl tr.rm td:not(.n){color:var(--mute)}
+tr.focus td:not(.n){background:var(--accbg)}
+.tbls{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:900px){.tbls{grid-template-columns:1fr}}
+.tname{font-weight:600;font-size:13.5px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;margin:-2px 0 8px}.legend span{padding:2px 6px;border-radius:4px}
+.xtra{margin:8px 0}
+/* ---------- editor ---------- */
+.ed{margin-top:8px}
+.tbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.tbar button{padding:4px 10px;font-size:13px}
+.tbar .tip{flex:1;min-width:240px}
+.tg{font-size:13px;display:flex;gap:4px;align-items:center;cursor:pointer}
+.cwrap{overflow:auto;border:1px solid var(--chipb);border-radius:8px;max-height:72vh;background:var(--card)}
+.board{position:relative;background-image:radial-gradient(var(--dot) 1.2px,transparent 1.2px);background-size:20px 20px;touch-action:none}
+svg.edges{position:absolute;left:0;top:0;overflow:visible}
+.e{stroke:var(--line);stroke-width:1.5;fill:none}
+.e.io{stroke:var(--io);stroke-dasharray:6 4}
+.e.sel{stroke:var(--acc);stroke-width:2.6}
+.e.m-ok{stroke:var(--ok);stroke-width:2.4}.e.m-bad{stroke:var(--bad);stroke-width:2.4}.e.m-extra{stroke:var(--amb);stroke-width:2.4}
+.ehit{stroke:transparent;stroke-width:14;fill:none;cursor:pointer;pointer-events:stroke}
+.ah-n{fill:var(--line)}.ah-io{fill:var(--io)}.ah-ok{fill:var(--ok)}.ah-bad{fill:var(--bad)}.ah-extra{fill:var(--amb)}.ah-sel{fill:var(--acc)}
+.el{font-size:11.5px;fill:var(--mute);font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.cl{font-size:11.5px;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px;cursor:pointer}
+.cl.m-ok{fill:var(--ok);font-weight:700}.cl.m-bad{fill:var(--bad);font-weight:700}
+.rubber{stroke:var(--acc);stroke-width:2;stroke-dasharray:4 3}
+.nd{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12.5px;line-height:1.2;cursor:move;user-select:none;touch-action:none}
+.nd svg.shp{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.nd .nm{position:relative;padding:2px 8px;max-width:100%;overflow:hidden;pointer-events:none}
+.nd .nm input{pointer-events:auto;width:100%;min-width:110px;font:inherit;font-size:12px;border:1px solid var(--acc);border-radius:4px;padding:3px;background:var(--card);color:var(--ink)}
+.nd .num{position:absolute;left:2px;top:-16px;font-size:10.5px;color:var(--mute)}
+.t-loop .nm,.t-or .nm{padding-left:30px}
+.t-io .nm{color:#fff;font-weight:600}
+.t-label{justify-content:flex-start}.t-label .nm{padding:0 4px;color:var(--mute);font-weight:600;font-size:12px}
+.t-start .nm,.t-end .nm{color:#fff;font-size:8.5px;font-weight:700;padding:0}
+.t-sync .nm,.t-par .nm{display:none}
+.t-sys .nm{color:var(--acc);font-weight:700;padding-top:10px}
+.t-ext .nm{font-weight:600;font-size:12px}
+.s-blk{fill:var(--blk);stroke:var(--blkb);stroke-width:1.3}
+.s-in{fill:none;stroke:var(--blkb);stroke-width:1.1}
+.s-vt{font-size:9px;font-weight:700;fill:var(--blkb);letter-spacing:1px}
+.s-io{fill:var(--io)}
+.s-lab{stroke:var(--line);stroke-width:1.3}
+.s-se{fill:#1e3a8a;stroke:#93a6d8}
+.s-ext{fill:var(--card);stroke:var(--line);stroke-width:1.2}
+.s-sys{fill:var(--accbg);stroke:var(--acc);stroke-width:1.4}
+.s-tag{font-size:8px;fill:var(--acc);font-weight:700}
+.nd.sel{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
+.nd.m-ok{outline:2.5px solid var(--ok);outline-offset:3px;border-radius:6px}
+.nd.m-bad{outline:2.5px solid var(--bad);outline-offset:3px;border-radius:6px}
+.nd.m-extra{outline:2.5px dashed var(--amb);outline-offset:3px;border-radius:6px}
+.port{position:absolute;right:-8px;top:50%;width:15px;height:15px;margin-top:-7.5px;border-radius:50%;background:var(--acc);border:2px solid var(--card);opacity:0;cursor:crosshair;z-index:2}
+.nd:hover .port,.nd.sel .port{opacity:1}
+@media (hover:none){.port{opacity:.75}}
+.etb{position:absolute;z-index:6;gap:4px;background:var(--card);border:1px solid var(--chipb);border-radius:8px;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.etb button{padding:3px 8px;font-size:12px}
+.elin{position:absolute;z-index:7;width:180px}.elin input{width:100%;font:inherit;font-size:12px;border:1px solid var(--acc);border-radius:4px;padding:3px;background:var(--card);color:var(--ink)}
+.dock{position:sticky;bottom:0;z-index:10;background:var(--card);border:1px solid var(--chipb);border-top:0;border-radius:0 0 8px 8px;padding:6px}
+.pal{display:flex;gap:6px;flex-wrap:wrap}
+.pi{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 8px;border:1px solid var(--chipb);border-radius:8px;cursor:grab;user-select:none;touch-action:none;min-width:70px;background:var(--card)}
+.pi:hover{border-color:var(--acc)}
+.pi span{font-size:11px;color:var(--mute)}
+.pi svg{overflow:visible}
+.ghost{position:fixed;z-index:1000;pointer-events:none;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 2px 8px;border-bottom:1px solid var(--chipb);margin-bottom:6px;align-items:center}
+.chip{background:var(--chip);border:1px solid var(--chipb);border-radius:999px;padding:4px 10px;font-size:12.5px;cursor:grab;user-select:none;touch-action:none}
+.chip.sel{background:var(--acc);color:#fff;border-color:var(--acc)}
+.fb{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--rm);font-size:14px}
+.fb ul{margin:6px 0 0;padding-left:20px}.fb li{margin:5px 0}
+.fb .g{color:var(--ok);font-weight:600}.fb .r{color:var(--bad);font-weight:600}
+.probs{font-size:13px;color:var(--bad);margin-top:3px}
+.notes{font-size:13px;margin-top:8px;padding-top:8px;border-top:1px solid var(--chipb)}
+.score{font-size:20px;font-weight:700}
+.cheat{font-size:13.5px}.cheat ul{margin:4px 0 8px;padding-left:18px}
+details summary{cursor:pointer;font-weight:600;margin:4px 0}
+.sumtbl{border-collapse:collapse;width:100%;font-size:14px}.sumtbl td{border-bottom:1px solid var(--chipb);padding:6px 4px}
+</style>
+</head>
+<body>
+<header><b>Quiz 4 Drawing Lab</b><span class="mute">ENGR 302 · behaviour modelling</span><span class="sp"></span><span id="timer"></span><button id="homeBtn">Home</button></header>
+<main id="app"></main>
+<script>
+/* Quiz 4 drawing lab: question banks. Edit here, then: python3 lab-src/build.py */
+
+/* ---- Task 3 pairs (SC) and single tables (TABLES) ----
+   r1: [column, table wording, command]; r2: [table wording, command]
+   rows: [column, table wording, command, I/O in the gap after it, 1 = shares the row above (while)]
+   sp.yes: which table the OR's yes exit leads to; kw: keywords accepted for a typed composite name */
+const SC=[
+{t:'Firmware update',init:'The station is out of service for maintenance.',cols:['Technician','Station (system)','Network operator'],
+ r1:[0,'Connects the service laptop to the station','Connect the service laptop to the station'],io:'Service connection',
+ r2:['Downloads the update','Download the update'],
+ sp:{e:'Installs the update',c:'Install the update',a:'installed',b:'failed',loop:'Installed, or out of attempts?',or:'Installed?',yes:'A'},
+ A:{n:'Update installs',rows:[[1,'Restarts','Restart'],[1,'Reports its status to the network operator','Report its status to the network operator','Status report'],[2,'Updates its availability map','Update its availability map']],fin:'The station runs the new firmware and is shown as available.',comp:'Bring back into service',kw:/service|restart|finish|complete|availab|live|reopen/},
+ B:{n:'Update will not install',rows:[[1,'Restores the old firmware','Restore the old firmware'],[1,'Tells the technician the update failed','Tell the technician the update failed','Failure notice'],[0,'Logs the failure','Log the failure']],fin:'The station runs the old firmware, and the failure is logged.',comp:'Roll back the update',kw:/roll ?back|restore|revert|old firmware|undo|abandon/}},
+{t:'Tariff change',init:'The station is using the old tariff.',cols:['Network operator','Station (system)'],
+ r1:[0,'Sends a new tariff to the station','Send a new tariff to the station'],io:'New tariff',
+ r2:['Checks the tariff: valid','Check the tariff'],
+ sp:{e:'Checks for a running session',c:'Check for a running session',a:'none',b:'running',or:'Is a session running?',yes:'B'},
+ A:{n:'No session running',rows:[[1,'Stores the tariff','Store the tariff'],[1,'Confirms the change','Confirm the change','Change confirmation'],[0,'Receives the confirmation from the station','Receive the confirmation']],fin:'The station is using the new tariff, and the operator holds the confirmation.',comp:'Apply the tariff now',kw:/now|immediate|straight away|at once/},
+ B:{n:'Session running',rows:[[1,'Waits for the session to end','Wait for the session to end'],[1,'Stores the tariff','Store the tariff'],[1,'Confirms the change','Confirm the change','Change confirmation'],[0,'Receives the confirmation from the station','Receive the confirmation']],fin:'The session ended at the old tariff, the new one is in use, and the operator holds the confirmation.',comp:'Apply it when the session ends',kw:/when|after|wait|later|defer|session ends/}},
+{t:'Driver stops a session',init:'A session is running.',cols:['Driver','Station (system)','Payment service'],
+ r1:[0,'Presses stop on the station','Press stop on the station'],io:'Stop request',
+ r2:['Opens the contactor','Open the contactor'],
+ sp:{e:'Checks the energy delivered',c:'Check the energy delivered',a:'some',b:'none',or:'Was any energy delivered?',yes:'A'},
+ A:{n:'Some energy delivered',rows:[[1,'Sends the final amount to the payment service','Send the final amount to the payment service','Final amount'],[2,'Settles the charge','Settle the charge','Receipt'],[0,'Receives the receipt from the payment service','Receive the receipt']],fin:'The charge is settled and the driver holds the receipt.',comp:'Charge for the energy',kw:/charge for|bill|settle|take payment|charge the driver|pay for/},
+ B:{n:'No energy delivered',rows:[[1,'Asks the payment service to void the authorisation','Ask the payment service to void the authorisation','Void request'],[2,'Releases the hold','Release the hold','Release confirmation'],[0,'Receives confirmation from the payment service','Receive the confirmation']],fin:'Nothing was charged and the driver has been told so.',comp:'Charge nothing',kw:/nothing|no charge|void|release|cancel|free/}},
+{t:'Plug-in and charging limits',init:'The driver has been authorised.',cols:['Driver','Station (system)'],
+ r1:[0,'Plugs the vehicle in at the station','Plug the vehicle in at the station'],io:'Plug-in',
+ r2:['Detects the plug','Detect the plug'],
+ sp:{e:'Asks the vehicle for its charging limits',c:'Ask the vehicle for its charging limits',a:'answered',b:'no answer',loop:'Answered, or out of attempts?',or:'Did the vehicle answer?',yes:'A'},
+ A:{n:'Vehicle answers',rows:[[1,'Sets the rate to the vehicle’s limit','Set the rate to the vehicle’s limit'],[1,'Tells the driver charging has started','Tell the driver charging has started','Start notice'],[0,'Leaves the car to charge','Leave the car to charge']],fin:'Energy is flowing at the vehicle’s rate and the driver has gone.',comp:'Charge at the vehicle’s rate',kw:/vehicles? (rate|limit)|full rate|requested rate|its limit/},
+ B:{n:'Vehicle never answers',rows:[[1,'Sets a safe default rate','Set a safe default rate'],[1,'Tells the driver it is charging slowly','Tell the driver it is charging slowly','Slow-charge notice'],[0,'Leaves the car to charge','Leave the car to charge']],fin:'Energy is flowing at a safe rate and the driver knows why.',comp:'Charge at a safe rate',kw:/safe|default|slow|reduced|fallback/}},
+{t:'Charge normally vs never draws current (class 18)',init:'The driver has been authorised, and the connector is locked to the vehicle.',cols:['Driver','Station (system)','Payment service'],
+ r1:[0,'Asks the station to start charging','Ask the station to start charging'],io:'Start request',
+ r2:['Closes the contactor','Close the contactor'],
+ sp:{e:'Checks for current',c:'Check for current',a:'flowing',b:'none',loop:'Current drawn, or time up?',or:'Is current flowing?',yes:'A',end:', and the time limit passes'},
+ A:{n:'Charge normally',rows:[[1,'Delivers energy','Deliver energy'],[1,'Releases the connector','Release the connector'],[1,'Tells the driver the session is over','Tell the driver the session is over','Session over'],[0,'Unplugs','Unplug'],[1,'Sends the final amount to the payment service','Send the final amount to the payment service','Final amount',1],[2,'Settles the charge','Settle the charge','Receipt'],[0,'Receives the receipt from the payment service','Receive the receipt from the payment service']],fin:'The connector is free, the charge is settled, and the driver holds the receipt.',comp:'Complete the session',kw:/complete|finish|charge normally|run the session/},
+ B:{n:'Vehicle never draws current',rows:[[1,'Releases the connector','Release the connector'],[1,'Tells the driver why the charge failed','Tell the driver why the charge failed','Failure reason'],[0,'Unplugs','Unplug'],[1,'Asks the payment service to void the authorisation','Ask the payment service to void the authorisation','Void request',1],[2,'Releases the hold','Release the hold','Confirmation'],[0,'Receives confirmation from the payment service','Receive confirmation from the payment service']],fin:'The connector is free, no money is held, and the driver knows nothing was charged.',comp:'Abort the session',kw:/abort|cancel|stop|fail|give up|void/}},
+{t:'Reserve a bay',init:'The driver has the station’s app open.',cols:['Driver','Station (system)'],
+ r1:[0,'Asks the station to reserve a bay','Ask the station to reserve a bay'],io:'Reservation request',
+ r2:['Reads the requested time slot','Read the requested time slot'],
+ sp:{e:'Checks the bay',c:'Check the bay',a:'free',b:'taken',or:'Is the bay free?',yes:'A'},
+ A:{n:'Bay free',rows:[[1,'Holds the bay for fifteen minutes','Hold the bay for fifteen minutes'],[1,'Sends a booking code to the driver','Send a booking code to the driver','Booking code'],[0,'Drives to the bay','Drive to the bay']],fin:'The bay is held and the driver has the code.',comp:'Hold the bay',kw:/hold|book|reserve|confirm/},
+ B:{n:'Bay taken',rows:[[1,'Finds the nearest free bay','Find the nearest free bay'],[1,'Offers that bay to the driver','Offer that bay to the driver','Bay offer'],[0,'Accepts the offered bay','Accept the offered bay']],fin:'The driver has accepted another bay.',comp:'Offer another bay',kw:/another|other|alternative|nearest/}},
+{t:'Card authorisation',init:'A driver is at a free bay.',cols:['Driver','Station (system)','Payment service'],
+ r1:[0,'Presents a card to the station','Present a card to the station'],io:'Card details',
+ r2:['Reads the card','Read the card'],
+ sp:{e:'Asks the payment service to authorise the card',c:'Ask the payment service to authorise the card',a:'authorised',b:'no answer',loop:'Authorised, or out of attempts?',or:'Was the card authorised?',yes:'A'},
+ A:{n:'Card authorised',rows:[[1,'Places a hold with the payment service','Place a hold with the payment service','Hold request'],[2,'Holds the amount','Hold the amount'],[1,'Unlocks the connector','Unlock the connector']],fin:'The amount is held and the connector is unlocked.',comp:'Start the session',kw:/start|unlock|begin|proceed/},
+ B:{n:'Payment service never answers',rows:[[1,'Logs the failed attempts','Log the failed attempts'],[1,'Tells the driver the card could not be checked','Tell the driver the card could not be checked','Payment error'],[0,'Takes the card back','Take the card back']],fin:'No session has started and the driver has the card back.',comp:'Refuse the session',kw:/refuse|reject|decline|cancel|abort|deny/}},
+{t:'Remote diagnostics',init:'The station is in service.',cols:['Network operator','Station (system)'],
+ r1:[0,'Asks the station for a diagnostic report','Ask the station for a diagnostic report'],io:'Diagnostic request',
+ r2:['Runs a self-test','Run a self-test'],
+ sp:{e:'Checks the self-test result',c:'Check the self-test result',a:'pass',b:'fault',or:'Did the self-test pass?',yes:'A'},
+ A:{n:'Self-test passes',rows:[[1,'Sends a healthy report to the network operator','Send a healthy report to the network operator','Health report'],[0,'Files the report','File the report']],fin:'The operator holds a healthy report.',comp:'Report healthy',kw:/health|ok|pass|all clear|fine/},
+ B:{n:'Self-test finds a fault',rows:[[1,'Takes the faulty connector out of service','Take the faulty connector out of service'],[1,'Sends a fault report to the network operator','Send a fault report to the network operator','Fault report'],[0,'Dispatches a technician','Dispatch a technician']],fin:'The connector is out of service and a technician is on the way.',comp:'Report the fault',kw:/fault|isolate|out of service|repair|technician/}},
+{t:'Grid asks for a reduction',init:'Several sessions are running at full rate.',cols:['Grid supply','Station (system)'],
+ r1:[0,'Asks the station to cut its demand','Ask the station to cut its demand'],io:'Reduction request',
+ r2:['Reads the requested limit','Read the requested limit'],
+ sp:{e:'Lowers the charging rate',c:'Lower the charging rate',a:'below the limit',b:'still above the limit',loop:'Below the limit, or out of attempts?',or:'Below the limit?',yes:'A'},
+ A:{n:'Demand drops',rows:[[1,'Confirms the reduction to the grid supply','Confirm the reduction to the grid supply','Reduction confirmation'],[0,'Records the new demand','Record the new demand']],fin:'Demand is under the limit and the grid holds the confirmation.',comp:'Confirm the reduction',kw:/confirm|acknowledge|report the reduction/},
+ B:{n:'Demand stays high',rows:[[1,'Pauses every session','Pause every session'],[1,'Tells the grid supply all sessions are paused','Tell the grid supply all sessions are paused','Pause notice'],[0,'Records the pause','Record the pause']],fin:'All sessions are paused and the grid knows.',comp:'Pause all charging',kw:/pause|stop|halt|suspend|shed/}},
+{t:'Vehicle reports full',init:'A session is running and the driver is away.',cols:['Electric vehicle','Station (system)','Driver'],
+ r1:[0,'Tells the station it is full','Tell the station it is full'],io:'Full signal',
+ r2:['Opens the contactor','Open the contactor'],
+ sp:{e:'Checks the queue for the bay',c:'Check the queue for the bay',a:'empty',b:'drivers waiting',or:'Is anyone waiting?',yes:'B'},
+ A:{n:'Nobody waiting',rows:[[1,'Tells the driver charging is complete','Tell the driver charging is complete','Completion notice'],[2,'Collects the car later','Collect the car later']],fin:'Charging has stopped and the driver knows the car is ready.',comp:'Let the car stay',kw:/stay|leave|keep|ready|notify/},
+ B:{n:'Drivers waiting',rows:[[1,'Starts an idle fee','Start an idle fee'],[1,'Tells the driver to move the car','Tell the driver to move the car','Move request'],[2,'Moves the car','Move the car']],fin:'The bay is free for the next driver.',comp:'Free the bay',kw:/free|clear|move|vacate|idle fee|release/}},
+{t:'Payment refused vs unreachable (class 15)',init:'A driver is at a free bay.',cols:['Driver','Station (system)','Payment service'],
+ r1:[0,'Presents a card to the station','Present a card to the station'],io:'Card details',
+ r2:['Reads the card','Read the card'],
+ sp:{e:'Asks the payment service to authorise the card',c:'Ask the payment service to authorise the card',a:'refused',b:'no answer',loop:'Answered, or out of attempts?',or:'Did the payment service answer?',yes:'A'},
+ A:{n:'Payment refused',rows:[[1,'Tells the driver the card was refused','Tell the driver the card was refused','Refusal notice'],[0,'Takes the card back','Take the card back']],fin:'No session has started and the driver knows the card was refused.',comp:'Refuse the card',kw:/refuse|reject|decline|deny|obey/},
+ B:{n:'Payment service unreachable',rows:[[1,'Starts a session capped at 10 kWh','Start a session capped at 10 kWh'],[1,'Tells the driver the session is capped','Tell the driver the session is capped','Cap notice'],[0,'Plugs in the vehicle','Plug in the vehicle']],fin:'A capped session is running and the driver knows why.',comp:'Decide alone',kw:/alone|offline|cap|limit|without|fallback/}},
+{t:'Emergency stop',init:'A session is running and a bystander is near the bay.',cols:['Bystander','Station (system)','Driver'],
+ r1:[0,'Presses the emergency stop on the station','Press the emergency stop on the station'],io:'Emergency stop',
+ r2:['Opens the contactor','Open the contactor'],
+ sp:{e:'Checks for voltage at the connector',c:'Check for voltage at the connector',a:'none',b:'still present',loop:'Voltage gone, or out of attempts?',or:'Is the connector dead?',yes:'A'},
+ A:{n:'Connector goes dead',rows:[[1,'Unlocks the connector','Unlock the connector'],[1,'Tells the driver the session was stopped for safety','Tell the driver the session was stopped for safety','Safety notice'],[2,'Unplugs the vehicle','Unplug the vehicle']],fin:'The connector is dead and free, and the driver knows why.',comp:'Make the bay safe',kw:/safe|unlock|release|stop the session/},
+ B:{n:'Connector stays live',rows:[[1,'Trips the main breaker','Trip the main breaker'],[1,'Tells the bystander to stand clear','Tell the bystander to stand clear','Stand-clear warning'],[0,'Moves away from the bay','Move away from the bay']],fin:'The station is isolated and nobody is near the bay.',comp:'Isolate the station',kw:/isolate|breaker|trip|shut ?down|cut power/}},
+{t:'Driver unplugs mid-session (class 15)',init:'A session is running and the connector lock has failed open.',cols:['Driver','Station (system)','Payment service'],
+ r1:[0,'Pulls the plug out of the station','Pull the plug out of the station'],io:'Unplug event',
+ r2:['Opens the contactor','Open the contactor'],
+ sp:{e:'Checks the cable',c:'Check the cable',a:'undamaged',b:'damaged',or:'Is the cable undamaged?',yes:'A'},
+ A:{n:'Cable undamaged',rows:[[1,'Sends the part amount to the payment service','Send the part amount to the payment service','Part amount'],[2,'Settles the charge','Settle the charge','Receipt'],[0,'Receives the receipt from the payment service','Receive the receipt from the payment service']],fin:'The part session is settled and the driver holds the receipt.',comp:'Settle the part session',kw:/settle|charge|bill|pay/},
+ B:{n:'Cable damaged',rows:[[1,'Takes the bay out of service','Take the bay out of service'],[1,'Tells the driver the cable needs repair','Tell the driver the cable needs repair','Damage notice'],[0,'Leaves the bay','Leave the bay']],fin:'The bay is out of service and the driver has left.',comp:'Take the bay out of service',kw:/out of service|close|repair|disable|lock/}},
+{t:'Technician service visit',init:'The station has a reported connector fault.',cols:['Technician','Station (system)','Network operator'],
+ r1:[0,'Switches the station to service mode','Switch the station to service mode'],io:'Service-mode command',
+ r2:['Closes every bay','Close every bay'],
+ sp:{e:'Runs the connector test',c:'Run the connector test',a:'pass',b:'fail',loop:'Passed, or out of attempts?',or:'Did the test pass?',yes:'A'},
+ A:{n:'Test passes',rows:[[1,'Leaves service mode','Leave service mode'],[1,'Reports itself available to the network operator','Report itself available to the network operator','Availability report'],[2,'Shows the station as available','Show the station as available']],fin:'The station is back in service and shown as available.',comp:'Return to service',kw:/return|reopen|available|back in service|resume/},
+ B:{n:'Test keeps failing',rows:[[1,'Locks the faulty bay','Lock the faulty bay'],[1,'Tells the technician the test failed','Tell the technician the test failed','Test failure'],[0,'Orders a replacement part','Order a replacement part']],fin:'The faulty bay is locked and a part is on order.',comp:'Keep the bay closed',kw:/closed|lock|keep|out of service|replace/}},
+{t:'Start-up after a power cut',init:'The station is dark after a grid outage.',cols:['Grid supply','Station (system)','Network operator'],
+ r1:[0,'Restores power to the station','Restore power to the station'],io:'Power',
+ r2:['Boots its controller','Boot its controller'],
+ sp:{e:'Runs its self-check',c:'Run its self-check',a:'healthy',b:'fault',or:'Is the station healthy?',yes:'A'},
+ A:{n:'Station healthy',rows:[[1,'Reopens its bays','Reopen its bays'],[1,'Reports it is back online to the network operator','Report it is back online to the network operator','Online report'],[2,'Updates its availability map','Update its availability map']],fin:'The station is open and shown as available.',comp:'Resume service',kw:/resume|reopen|online|available|service/},
+ B:{n:'Station faulty',rows:[[1,'Keeps its bays closed','Keep its bays closed'],[1,'Raises a fault alert to the network operator','Raise a fault alert to the network operator','Fault alert'],[2,'Dispatches a technician','Dispatch a technician']],fin:'The station stays closed and a technician is on the way.',comp:'Stay out of service',kw:/out of service|closed|fault|stay|alert/}}
+];
+
+/* single scenarios for step 2a (table to diagram). rows: [column, table wording, command, I/O after it, 1 = shares the row above ("while")] */
+const TABLES=[
+ {t:'Operator changes the tariff (class 18 worked example)',init:'No session is running, and the station is using the old tariff.',cols:['Network operator','Station (system)'],
+  rows:[[0,'Sends a new tariff to the station','Send a new tariff to the station','New tariff'],[1,'Checks the tariff: valid','Check the tariff'],[1,'Stores the tariff','Store the tariff'],[1,'Confirms the change','Confirm the change','Confirmation'],[0,'Receives the confirmation from the station','Receive the confirmation from the station'],[1,'Shows the new tariff on its screen','Show the new tariff on its screen',null,1]],
+  fin:'The station is using the new tariff, and the operator holds the confirmation.'},
+ {t:'Charge normally (class 18, part 1)',init:'The driver has been authorised, and the connector is locked to the vehicle.',cols:['Driver','Station (system)','Payment service'],
+  rows:[[0,'Asks the station to start charging','Ask the station to start charging','Start request'],[1,'Closes the contactor','Close the contactor'],[1,'Checks for current: flowing','Check for current'],[1,'Delivers energy','Deliver energy'],[1,'Releases the connector','Release the connector'],[1,'Tells the driver the session is over','Tell the driver the session is over','Session over'],[0,'Unplugs','Unplug'],[1,'Sends the final amount to the payment service','Send the final amount to the payment service','Final amount',1],[2,'Settles the charge','Settle the charge','Receipt'],[0,'Receives the receipt from the payment service','Receive the receipt from the payment service']],
+  fin:'The connector is free, the charge is settled, and the driver holds the receipt.'},
+ {t:'Grid asks the station to draw less (class 16)',init:'A session is running at 22 kW, and the grid is near its limit.',cols:['Grid supply','Station (system)','Driver'],
+  rows:[[0,'Issues a reduction request to the station','Issue a reduction request to the station','Reduction request'],[1,'Reduces delivery to 7 kW','Reduce delivery to 7 kW'],[1,'Tells the driver the rate has changed','Tell the driver the rate has changed','Rate change'],[1,'Logs the reduction','Log the reduction'],[2,'Sees the new rate','See the new rate',null,1],[0,'Tells the station the reduction is cleared','Tell the station the reduction is cleared','Clearance'],[1,'Returns to 22 kW','Return to 22 kW']],
+  fin:'The session continues at full rate, and the reduction is logged.'},
+ {t:'Reserve a bay (practice pack drill 13)',init:'The bay is free.',cols:['Driver','Station (system)'],
+  rows:[[0,'Reserves the bay at the station','Reserve the bay at the station','Reservation'],[1,'Checks the bay: free','Check the bay'],[1,'Holds the bay for fifteen minutes','Hold the bay for fifteen minutes'],[1,'Sends a booking code to the driver','Send a booking code to the driver','Booking code'],[0,'Drives to the bay','Drive to the bay'],[1,'Shows the bay as reserved','Show the bay as reserved',null,1]],
+  fin:'The bay is held and shown as reserved, and the driver has the code.'},
+ {t:'Vehicle pauses charging (practice pack drill 14)',init:'A session is running.',cols:['Electric vehicle','Station (system)','Network operator'],
+  rows:[[0,'Asks the station to pause charging','Ask the station to pause charging','Pause request'],[1,'Opens the contactor','Open the contactor'],[1,'Checks the battery temperature: high','Check the battery temperature'],[1,'Sends a pause notice to the network operator','Send a pause notice to the network operator','Pause notice'],[1,'Confirms the pause','Confirm the pause','Confirmation'],[2,'Logs the pause','Log the pause',null,1],[0,'Receives the confirmation from the station','Receive the confirmation from the station']],
+  fin:'No energy is flowing, the pause is logged, and the vehicle holds the confirmation.'},
+ {t:'Vehicle never draws current, after the wait (class 18, V.7)',init:'The time limit for current has passed.',cols:['Driver','Station (system)','Payment service'],
+  rows:[[1,'Releases the connector','Release the connector'],[1,'Tells the driver why the charge failed','Tell the driver why the charge failed','Failure reason'],[0,'Unplugs','Unplug'],[1,'Asks the payment service to void the authorisation','Ask the payment service to void the authorisation','Void request',1],[2,'Releases the hold','Release the hold','Confirmation'],[0,'Receives confirmation from the payment service','Receive confirmation from the payment service']],
+  fin:'The connector is free, no money is held, and the driver knows nothing was charged.'},
+ {t:'Station faults mid-session (class 15)',init:'A session is running.',cols:['Station (system)','Driver','Technician'],
+  rows:[[0,'Detects a ground fault','Detect a ground fault'],[0,'Opens the contactor','Open the contactor'],[0,'Tells the driver the station has a fault','Tell the driver the station has a fault','Fault notice'],[0,'Raises an alert to the technician','Raise an alert to the technician','Alert'],[1,'Unplugs the vehicle','Unplug the vehicle',null,1],[2,'Books a repair visit','Book a repair visit']],
+  fin:'No energy is flowing, the driver has left, and a repair is booked.'}
+];
+
+
+/* ---- Task 2 idiom lines ---- */
+const IB=[
+ {k:'retry',s:'The station sends the session record to the network operator up to five times until it is acknowledged, and stores it locally if it never is.',v:{loopQ:'Acknowledged, or out of tries?',body:'Send the session record',orQ:'Acknowledged?',yes:'Close the record',no:'Store the record locally'}},
+ {k:'retry',s:'The station tries up to three times to unlock the connector, and calls a technician if it stays locked.',v:{loopQ:'Unlocked, or out of tries?',body:'Unlock the connector',orQ:'Unlocked?',yes:'Release the cable',no:'Call a technician'}},
+ {k:'retry',s:'The station re-sends the receipt to the driver’s app up to three times until it is delivered, and prints it if it never is.',v:{loopQ:'Delivered, or out of tries?',body:'Send the receipt to the app',orQ:'Delivered?',yes:'Close the session',no:'Print the receipt'}},
+ {k:'retry',s:'The station pings the network operator up to four times until it answers, and switches to offline mode if it never does.',v:{loopQ:'Answered, or out of tries?',body:'Ping the network operator',orQ:'Did it answer?',yes:'Stay online',no:'Switch to offline mode'}},
+ {k:'timeout',s:'The station waits for the payment service to authorise the card, and refuses the session if no answer arrives within twenty seconds.',v:{first:'Ask the payment service to authorise the card',await:'Wait for the authorisation',wait:'Wait twenty seconds',orQ:'Authorised in time?',yes:'Start the session',no:'Refuse the session'}},
+ {k:'timeout',s:'The station shows the price and waits for the driver to confirm it, and cancels if nothing is pressed within sixty seconds.',v:{first:'Show the price',await:'Wait for the driver to confirm',wait:'Wait sixty seconds',orQ:'Confirmed in time?',yes:'Start the session',no:'Cancel'}},
+ {k:'timeout',s:'The station waits for the vehicle to report its state of charge, and charges at a safe default if nothing arrives within ten seconds.',v:{first:'Ask the vehicle for its state of charge',await:'Wait for the state of charge',wait:'Wait ten seconds',orQ:'Reported in time?',yes:'Charge to the reported limit',no:'Charge at a safe default'}},
+ {k:'timeout',s:'The station asks the technician to confirm the repair, and keeps the bay closed if no confirmation arrives within an hour.',v:{first:'Ask the technician to confirm the repair',await:'Wait for the confirmation',wait:'Wait one hour',orQ:'Confirmed in time?',yes:'Reopen the bay',no:'Keep the bay closed'}},
+ {k:'degraded',s:'If the station’s screen has failed, it shows the session status in the driver’s app only, otherwise on both, and then it carries on charging.',v:{check:'Check the screen',orQ:'Screen working?',full:'Show status on screen and app',reduced:'Show status in the app only',next:'Carry on charging'}},
+ {k:'degraded',s:'If the payment service cannot be reached, the station records the charge to settle later, otherwise settles it now, and either way it ends the session.',v:{check:'Contact the payment service',orQ:'Reachable?',full:'Settle the charge now',reduced:'Record the charge to settle later',next:'End the session'}},
+ {k:'degraded',s:'If the grid has enough headroom the station charges at 22 kW, otherwise at 7 kW, and either way it continues the session.',v:{check:'Read the grid headroom',orQ:'Enough headroom?',full:'Deliver at 22 kW',reduced:'Deliver at 7 kW',next:'Continue the session'}},
+ {k:'degraded',s:'If the connector’s temperature sensor has failed, the station charges at a reduced rate, otherwise at full rate, and then it carries on with the session.',v:{check:'Read the temperature sensor',orQ:'Sensor working?',full:'Charge at full rate',reduced:'Charge at a reduced rate',next:'Carry on with the session'}},
+ {k:'handoff',s:'The vehicle tells the station it is full, and the station stops delivering energy.',v:{laneA:'Electric vehicle',actA:'Tell the station it is full',io:'Full signal',laneB:'Station',actB:'Stop delivering energy'}},
+ {k:'handoff',s:'The network operator asks the station to go out of service, and the station closes its bays.',v:{laneA:'Network operator',actA:'Ask the station to go out of service',io:'Out-of-service request',laneB:'Station',actB:'Close the bays'}},
+ {k:'handoff',s:'The driver asks the station to stop charging, and the station opens the contactor.',v:{laneA:'Driver',actA:'Ask the station to stop charging',io:'Stop request',laneB:'Station',actB:'Open the contactor'}},
+ {k:'handoff',s:'The payment service tells the station the card is declined, and the station shows the driver a payment error.',v:{laneA:'Payment service',actA:'Tell the station the card is declined',io:'Decline notice',laneB:'Station',actB:'Show a payment error'}}
+];
+
+
+/* ---- Task 1 context diagram: EV charging station (class 15) ---- */
+const NODES={grid:['Grid supply',300,10,200,40],drv:['Driver',20,75,140,40],ev:['Electric vehicle',680,75,150,40],st:['Public EV charging station',280,170,220,95],pay:['Payment service',20,345,150,40],tech:['Technician',320,400,140,40],no:['Network operator',680,345,150,40]};
+const SHORT={grid:'grid supply',drv:'driver',ev:'electric vehicle',st:'station',pay:'payment service',tech:'technician',no:'network operator'};
+// [tail, label, head, points, label beside tail, label beside head, noun for the no-verb defect]
+const ARCS=[
+ ['grid','supplies power to','st',[[320,50],[320,170]],[316,66,'end'],[316,162,'end'],'power'],
+ ['st','reports its demand to','grid',[[400,170],[400,50]],[404,161,'start'],[404,66,'start'],'demand'],
+ ['grid','requests a reduction from','st',[[480,50],[480,170]],[484,66,'start'],[484,148,'start'],'reduction request'],
+ ['drv','starts a charging session at','st',[[160,95],[240,95],[240,190],[280,190]],[164,89,'start'],[276,184,'end'],'session'],
+ ['drv','pays','pay',[[50,115],[50,345]],[55,130,'start'],[55,338,'start'],'payment'],
+ ['st','requests authorisation from','pay',[[280,215],[250,215],[250,320],[90,320],[90,345]],[276,209,'end'],[95,338,'start'],'authorisation request'],
+ ['pay','authorises','st',[[170,370],[265,370],[265,245],[280,245]],[174,364,'start'],[261,258,'end'],'authorisation'],
+ ['st','delivers energy to','ev',[[500,195],[630,195],[630,95],[680,95]],[504,189,'start'],[676,89,'end'],'energy'],
+ ['ev','reports its state of charge to','st',[[760,115],[760,220],[500,220]],[765,130,'start'],[504,234,'start'],'state of charge'],
+ ['st','raises an alert to','tech',[[345,265],[345,400]],[349,281,'start'],[349,394,'start'],'alert'],
+ ['tech','services','st',[[430,400],[430,265]],[434,394,'start'],[434,296,'start'],'maintenance'],
+ ['st','reports its status to','no',[[480,265],[480,310],[720,310],[720,345]],[484,281,'start'],[725,338,'start'],'status data'],
+ ['no','sets the tariff on','st',[[800,345],[800,245],[500,245]],[805,338,'start'],[504,259,'start'],'tariff']
+];
+const EXTRAS=[['Energy meter','measures energy for'],['Display screen','shows the tariff for'],['Card reader','reads the card for'],['Charging cable','carries current for'],['Station controller','switches the contactor for'],['Connector lock','holds the plug for']];
+
+const IDIOMS={
+ retry:{name:'Bounded retry',clue:'a count: “up to three times”',shape:'a LOOP whose block holds the exit question, the repeated attempt as its body (Continue out, back in at the top), and an OR on the Exit that separates success from running out of tries'},
+ timeout:{name:'Timeout',clue:'a time limit on something awaited: “within twenty seconds”',shape:'two branches, one awaiting the input and one waiting out the limit, entering a SYNC as two separate arrows, one arrow out of its point, then an OR on what arrived'},
+ degraded:{name:'Degraded mode',clue:'a reduced path that carries on: “either way it continues”',shape:'an OR whose two exits leave as separate arrows, a full and a reduced path, which rejoin before the next action'},
+ handoff:{name:'Hand-off',clue:'one asset’s action triggering another’s: “X asks the station to…”',shape:'two streams, each labelled at its start with its performing asset, and an I/O between an action on one and an action on the other, never in either flow'}
+};
+
+/* ---- construct drills (class 16 sheet, lecture 3 dinner, new ones). Fragments: no START or END needed.
+   nodes: [id, type, name, x, y, optional]; edges: [from, to, exit label]; an edge out of a 'label' node attaches the stream label */
+const DRILLS=[
+ {s:'The lift will not move until the doors are shut.',src:'Class 16 sheet, drill 1',why:'Serial: the move comes after the shut. Nothing repeats, so no LOOP.',
+  nodes:[['L','label','Lift',20,44,1],['a','act','Shut the doors',170,30],['b','act','Move the lift',390,30]],edges:[['L','a'],['a','b']]},
+ {s:'The pump keeps running until the tank is full.',src:'Class 16 sheet, drill 2',why:'LOOP. The block asks the exit question, and yes (full) exits. The body repeats.',
+  nodes:[['l','loop','Is the tank full?',30,70],['b','act','Run the pump',300,20],['x','act','Stop the pump',300,150]],edges:[['l','b','Continue'],['b','l'],['l','x','Exit']]},
+ {s:'If the card is refused the machine returns it and stops; otherwise it dispenses.',src:'Class 16 sheet, drill 3',why:'OR: two exits, exactly one is taken.',
+  nodes:[['o','or','Card refused?',30,70],['r','act','Return the card',290,20],['t','act','Stop',500,20],['d','act','Dispense',290,140]],edges:[['o','r','yes'],['r','t'],['o','d','no']]},
+ {s:'The scanner weighs the bag and reads its label at the same time. Both must finish before it routes the bag.',src:'Class 16 sheet, drill 4',why:'Parallel: both branches run and converge before the route. Neither cancels the other, so it is not a SYNC (class 16, slide 8: a SYNC fires on the first branch to finish).',forbid:['sync'],
+  nodes:[['w','act','Weigh the bag',30,30],['r','act','Read the label',30,150],['t','act','Route the bag',330,90]],edges:[['w','t'],['r','t']]},
+ {s:'The session ends when either the driver stops it or the battery reaches full.',src:'Class 16 sheet, drill 5',why:'A LOOP with an either-or exit question. Either ending stops it.',
+  nodes:[['l','loop','Driver stopped, or battery full?',30,70],['b','act','Deliver charge',320,20],['x','act','End the session',320,150]],edges:[['l','b','Continue'],['b','l'],['l','x','Exit']],kw:{l:/stop.*full|full.*stop/}},
+ {s:'The controller retries the handshake up to three times, then gives up.',src:'Class 16 sheet, drill 6',why:'A LOOP with a count, then an OR on the result: two constructs (bounded retry).',
+  nodes:[['l','loop','Handshake done, or 3 tries?',30,40],['b','act','Attempt handshake',310,40],['o','or','Succeeded?',220,170],['y','act','Proceed',480,130],['n','act','Give up',480,220]],edges:[['l','b','Continue'],['b','l'],['l','o','Exit'],['o','y','yes'],['o','n','no']]},
+ {s:'At the table: take a portion and taste it. Until the heat is right for you, add chili oil and taste again. Then eat, and finish with something sweet.',src:'Lecture 3, the dinner',why:'Sequence into a LOOP whose body is “add chili oil, taste again”. Yes (heat right) exits to eat.',
+  nodes:[['a','act','Take a portion',20,90],['b','act','Taste it',200,90],['l','loop','Heat right for me?',380,80],['c','act','Add chili oil',640,10],['d','act','Taste again',840,10],['e','act','Eat',640,170],['f','act','Sweet finish',840,170]],edges:[['a','b'],['b','l'],['l','c','Continue'],['c','d'],['d','l'],['l','e','Exit'],['e','f']]},
+ {s:'The station locks the connector and shows “charging” on its screen at the same time. Both must finish before it closes the contactor.',src:'New, class 16 style',why:'Parallel: both finish, then converge. No branch makes the other pointless, so no SYNC.',forbid:['sync'],
+  nodes:[['a','act','Lock the connector',30,30],['b','act','Show charging on the screen',30,150],['c','act','Close the contactor',340,90]],edges:[['a','c'],['b','c']]},
+ {s:'The station keeps metering the energy until the driver presses stop, then closes the session.',src:'New, class 16 style',why:'LOOP: the exit question is the stop press. Yes exits.',
+  nodes:[['l','loop','Driver pressed stop?',30,70],['b','act','Meter the energy',310,20],['x','act','Close the session',310,150]],edges:[['l','b','Continue'],['b','l'],['l','x','Exit']]},
+ {s:'If the bay is reserved, the station shows the reservation and stops; otherwise it starts the session.',src:'New, class 16 style',why:'OR: one question, two exits, one taken. The paths never rejoin.',
+  nodes:[['o','or','Bay reserved?',30,70],['r','act','Show the reservation',290,20],['t','act','Stop',510,20],['d','act','Start the session',290,140]],edges:[['o','r','yes'],['r','t'],['o','d','no']]}
+];
+
+/* ---- single scenarios given as prose, with a LOOP (crash course L4 exercise B) ---- */
+const PROSE=[
+ {t:'A trailer being loaded (crash course L4)',src:'Crash course lecture 4, exercise B',
+  prose:'A loader drives a forklift into the trailer and places a pallet aboard, again and again until the trailer is full, then drives out. Each pallet that crosses the opening is picked up by the cargo visibility system (the system you are building): it detects the crossing, determines the direction, and records the event. It then sends a load event to the BTC platform, which already exists outside your boundary. The platform receives the event and updates what the trailer is carrying. Write the LOOP so that yes stops it.',
+  W:1560,H:500,
+  nodes:[['S','start','',20,250],['E','end','',1490,250],['Ll','label','Loader',70,96],['Ls','label','Cargo visibility system',70,256],['Lp','label','BTC platform',70,406],
+   ['a1','act','Drive into the trailer',220,90],['lp','loop','Trailer full?',420,80],['a2','act','Place a pallet aboard',440,0],['a3','act','Drive out',680,90],
+   ['s1','act','Detect a crossing',500,250],['s2','act','Determine direction',710,250],['s3','act','Record the event',920,250],
+   ['p1','act','Receive the event',1090,400],['p2','act','Update what the trailer is carrying',1300,400],
+   ['i1','io','Pallet crossing',300,170],['i2','io','Load event',990,330]],
+  edges:[['Ll','a1'],['Ls','s1'],['Lp','p1'],['S','a1'],['S','s1'],['S','p1'],['a1','lp'],['lp','a2','Continue'],['a2','lp'],['lp','a3','Exit'],['a3','E'],['s1','s2'],['s2','s3'],['s3','E'],['p1','p2'],['p2','E'],['a2','i1'],['i1','s1'],['s3','i2'],['i2','p1']],
+  groups:[{name:'Three labelled streams',why:'Loader, Cargo visibility system, BTC platform: one stream each, labelled at its start, opening at START.',items:['e:0','e:1','e:2','e:3','e:4','e:5']},
+   {name:'The loader’s stream and its LOOP',why:'Drive in, then a LOOP asking “Trailer full?” with “Place a pallet aboard” as its body (Continue out, back in), and Exit to “Drive out”. The LOOP sits on the loader’s stream because the loader decides to keep going.',items:['n:a1','n:lp','n:a2','n:a3','e:6','e:7','e:8','e:9','e:10']},
+   {name:'The system and platform streams',why:'Detect a crossing, determine direction, record the event. Then receive the event, update what the trailer is carrying.',items:['n:s1','n:s2','n:s3','n:p1','n:p2','e:11','e:12','e:13','e:14','e:15']},
+   {name:'Two I/Os between streams',why:'“Pallet crossing” from the loader to the system, “Load event” from the system to the platform. Each joins two actions on two streams.',items:['n:i1','n:i2','e:16','e:17','e:18','e:19']}]}
+];
+
+/* ---- Task 1 context diagram: BTC cargo visibility (crash course L1) ---- */
+const BTC={
+ nodes:{sys:['Cargo visibility service',330,180,220,80],ldr:['Loader',30,40,140,40],recv:['Receiving plant',30,390,150,40],plat:['BTC platform',710,190,150,40],cust:['Logistics customer',700,30,170,40],elec:['Truck electrical system',340,20,200,40],reg:['Radio regulator',710,390,150,40]},
+ short:{sys:'service',ldr:'loader',recv:'receiving plant',plat:'BTC platform',cust:'logistics customer',elec:'truck electrical system',reg:'radio regulator'},
+ arcs:[['ldr','moves pallets past','sys','pallets'],['sys','reports load events to','plat','load events'],['plat','configures','sys','configuration'],['plat','shows what is aboard to','cust','cargo list'],['recv','unloads pallets past','sys','unloading'],['sys','confirms deliveries to','recv','delivery confirmation'],['elec','powers','sys','power'],['reg','limits the radio power of','sys','radio limits']],
+ extras:[['RFID reader','reads tags for'],['GPRS modem','carries data for'],['Barcode scanner','scans pallets for'],['Door sensor','detects crossings for']],
+ extraBox:[370,400,160,40],
+ boundaryWhy:'An entity that only exists because of a choice you have not made yet is not external. It is part of an answer (crash course L1, slide 18). Delete the box and its arc.'
+};
+
+/* Quiz 4 drawing lab: canvas editor, grader, question builders. */
+
+/* ============================== helpers ============================== */
+const $=(s,r=document)=>r.querySelector(s);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s||'').toLowerCase().replace(/\(system\)/g,'').replace(/[’']/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const clean=c=>c.replace(/\s*\(system\)/,'');
+const clone=o=>JSON.parse(JSON.stringify(o));
+const STOP=new Set('the a an to of for at on in its it is and or with from by that this be did was were are any has have do does me my'.split(' '));
+const stem=w=>w.replace(/(ing|ed|es|s)$/,'');
+const words=s=>norm(s).split(' ').filter(w=>w&&!STOP.has(w)).map(stem);
+function fuzzy(t,a,th=0.6){const tw=new Set(words(t)),aw=words(a);if(!aw.length)return false;return aw.filter(w=>tw.has(w)).length/aw.length>=th}
+function loopLike(ref,t){const w=words(ref)[0];return!!w&&words(t).includes(w)&&/(attempt|tri|try|times|out of|limit|count|time|done|\d)/.test(norm(t))}
+
+/* ============================== shapes ============================== */
+const SHAPES={
+  act:{w:150,h:48,name:'Action',named:1},comp:{w:150,h:48,name:'Composite',named:1},
+  loop:{w:176,h:62,name:'LOOP',named:1},or:{w:176,h:62,name:'OR',named:1},
+  sync:{w:58,h:84,name:'SYNC'},par:{w:30,h:30,name:'Parallel'},
+  io:{w:140,h:42,name:'I/O',named:1},label:{w:130,h:26,name:'Stream label',named:1},
+  start:{w:44,h:44,name:'START'},end:{w:44,h:44,name:'END'},
+  ext:{w:150,h:40,name:'External',named:1},sys:{w:220,h:90,name:'System',named:1}
+};
+const TNAME={act:'action',comp:'composite',loop:'LOOP',or:'OR',sync:'SYNC',par:'Parallel',io:'I/O',label:'stream label',start:'START',end:'END',ext:'external',sys:'system'};
+function shapeSVG(t,w,h){
+  const T=16;
+  switch(t){
+    case'act':return`<rect x="1" y="1" width="${w-2}" height="${h-2}" rx="8" class="s-blk"/>`;
+    case'comp':return`<rect x="1" y="1" width="${w-2}" height="${h-2}" rx="8" class="s-blk"/><rect x="5" y="5" width="${w-10}" height="${h-10}" rx="5" class="s-in"/>`;
+    case'loop':case'or':return`<polygon points="1,${h/2} ${T},1 ${w-1},1 ${w-1},${h-1} ${T},${h-1}" class="s-blk"/><text class="s-vt" transform="translate(${T+7},${h/2}) rotate(90)" text-anchor="middle">${t.toUpperCase()}</text>`;
+    case'sync':return`<polygon points="1,1 ${w-T},1 ${w-1},${h/2} ${w-T},${h-1} 1,${h-1}" class="s-blk"/><text class="s-vt" transform="translate(${w/2-4},${h/2}) rotate(90)" text-anchor="middle">SYNC</text>`;
+    case'par':return`<polygon points="${w/2},1 ${w-1},${h/2} ${w/2},${h-1} 1,${h/2}" class="s-blk"/>`;
+    case'io':return`<polygon points="13,1 ${w-1},1 ${w-13},${h-1} 1,${h-1}" class="s-io"/>`;
+    case'label':return`<line x1="0" y1="${h-1}" x2="${w}" y2="${h-1}" class="s-lab"/>`;
+    case'start':case'end':return`<circle cx="${w/2}" cy="${h/2}" r="${w/2-1}" class="s-se"/>`;
+    case'ext':return`<rect x="1" y="1" width="${w-2}" height="${h-2}" rx="3" class="s-ext"/>`;
+    case'sys':return`<rect x="1" y="1" width="${w-2}" height="${h-2}" rx="3" class="s-sys"/><text x="7" y="13" class="s-tag">THE SYSTEM</text>`;
+  }
+  return'';
+}
+const sz=n=>({w:n.w||SHAPES[n.t].w,h:n.h||SHAPES[n.t].h});
+function boundary(n,tx,ty){
+  const{w,h}=sz(n),cx=n.x+w/2,cy=n.y+h/2,dx=tx-cx,dy=ty-cy;
+  if(!dx&&!dy)return[cx,cy];
+  if(n.t==='start'||n.t==='end'){const L=Math.hypot(dx,dy);return[cx+dx/L*w/2,cy+dy/L*w/2]}
+  const s=Math.min((w/2)/Math.abs(dx||1e-9),(h/2)/Math.abs(dy||1e-9));
+  return[cx+dx*s,cy+dy*s];
+}
+const center=n=>{const{w,h}=sz(n);return[n.x+w/2,n.y+h/2]};
+// where a line from (px,py) inside a shape, heading (dx,dy), leaves the shape's box
+function exitPoint(n,px,py,dx,dy){
+  if(n.t==='start'||n.t==='end'){const c=center(n);return boundary(n,c[0]+dx,c[1]+dy)}
+  const{w,h}=sz(n);px=Math.max(n.x+1,Math.min(n.x+w-1,px));py=Math.max(n.y+1,Math.min(n.y+h-1,py));
+  let t=Infinity;
+  if(dx>0)t=Math.min(t,(n.x+w-px)/dx);if(dx<0)t=Math.min(t,(n.x-px)/dx);
+  if(dy>0)t=Math.min(t,(n.y+h-py)/dy);if(dy<0)t=Math.min(t,(n.y-py)/dy);
+  if(!isFinite(t))t=0;return[px+dx*t,py+dy*t];
+}
+
+/* ============================== editor ============================== */
+let ACTIVE=null;
+const PALETTE={action:['act','comp','loop','or','sync','par','io','label','start','end'],context:['ext']};
+class Editor{
+  /* opt: {mode:'action'|'context', W, H, initial, chips:[], readonly} */
+  constructor(root,opt){
+    this.root=root;this.mode=opt.mode||'action';this.W=opt.W||1500;this.H=opt.H||720;this.ro=!!opt.readonly;
+    this.st=opt.initial?clone(opt.initial):{nodes:[],edges:[]};
+    this.seq=1+Math.max(0,...this.st.nodes.map(n=>+String(n.id).replace(/\D/g,'')||0),...this.st.edges.map(e=>+String(e.id).replace(/\D/g,'')||0));
+    this.hist=[];this.sel=null;this.chipSel=null;this.chips=opt.chips||[];this.hints=false;this.marks=null;this.onEdit=opt.onEdit;
+    root.classList.add('ed');
+    root.innerHTML=(this.ro?'':`<div class="tbar"><button data-a="undo" title="Ctrl+Z">Undo</button><button data-a="del" title="Delete key">Delete</button><button data-a="clear">Clear all</button>${this.chips.length?'<label class="tg"><input type="checkbox" data-a="hints"> Hint chips</label>':''}<span class="tip">${this.mode==='context'?'Click an arc to flip its label to the other end, edit it, or delete it. Click a box to delete it. Drag from a box’s orange dot to another box for a new arc.':'Drag shapes in from the bar below. Drag from the orange dot on a shape to another shape to connect. Double-click to name. Click an arrow out of a LOOP or OR to label it.'}</span></div>`)+
+      `<div class="cwrap"><div class="board" style="width:${this.W}px;height:${this.H}px"><svg class="edges" width="${this.W}" height="${this.H}">${this.defs()}<g class="eg"></g><line class="rubber" x1="0" y1="0" x2="0" y2="0" style="display:none"/></svg><div class="nodes"></div><div class="etb" style="display:none"></div></div></div>`+
+      (this.ro?'':`<div class="dock"><div class="chips" style="display:none"></div><div class="pal">${PALETTE[this.mode].map(t=>`<div class="pi" data-t="${t}" title="${SHAPES[t].name}"><svg width="${Math.min(SHAPES[t].w,64)}" height="30" viewBox="0 0 ${SHAPES[t].w} ${SHAPES[t].h}" preserveAspectRatio="xMidYMid meet">${shapeSVG(t,SHAPES[t].w,SHAPES[t].h)}</svg><span>${SHAPES[t].name}</span></div>`).join('')}</div></div>`);
+    this.board=$('.board',root);this.ng=$('.nodes',root);this.eg=$('.eg',root);this.rubber=$('.rubber',root);this.etb=$('.etb',root);
+    this.render();
+    if(!this.ro)this.bind();
+  }
+  defs(){return`<defs>${['','io','ok','bad','extra','sel'].map(k=>`<marker id="ah${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ah-${k||'n'}"/></marker>`).join('')}</defs>`}
+  node(id){return this.st.nodes.find(n=>n.id===id)}
+  edge(id){return this.st.edges.find(e=>e.id===id)}
+  snap(){this.hist.push(JSON.stringify(this.st));if(this.hist.length>80)this.hist.shift()}
+  changed(){this.marks=null;this.render();this.onEdit&&this.onEdit()}
+  undo(){if(!this.hist.length)return;this.st=JSON.parse(this.hist.pop());this.sel=null;this.changed()}
+  pt(e){const r=this.board.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+  /* ---------- rendering ---------- */
+  render(){
+    // an open name or label box is committed before the canvas redraws, so typing then dragging never loses the text
+    if(this.pending){const p=this.pending;this.pending=null;p()}
+    this.ng.innerHTML=this.st.nodes.map(n=>{const{w,h}=sz(n);const mk=this.marks&&this.marks.n[n.id]||'';
+      return`<div class="nd t-${n.t}${this.sel&&this.sel.k==='n'&&this.sel.id===n.id?' sel':''}${mk?' m-'+mk:''}" data-id="${n.id}" style="left:${n.x}px;top:${n.y}px;width:${w}px;height:${h}px"><svg class="shp" width="${w}" height="${h}">${shapeSVG(n.t,w,h)}</svg><span class="nm">${esc(n.n||(n.t==='start'?'START':n.t==='end'?'END':''))}</span>${n.num?`<b class="num">${esc(n.num)}</b>`:''}${this.ro?'':'<i class="port"></i>'}</div>`}).join('');
+    this.drawEdges();this.toolbar();
+  }
+  geom(e){
+    const A=this.node(e.a),B=this.node(e.b);if(!A||!B)return null;
+    const[ax,ay]=center(A),[bx,by]=center(B);
+    // spread several arcs between the same pair of shapes
+    const same=this.st.edges.filter(f=>(f.a===e.a&&f.b===e.b)||(f.a===e.b&&f.b===e.a));
+    // offsets are measured in one frame for the pair (lower id first), so opposite arrows land on opposite sides
+    const i=same.indexOf(e),off=(i-(same.length-1)/2)*26,flip=e.a>e.b?-1:1;
+    const L=Math.hypot(bx-ax,by-ay)||1,nx=-(by-ay)/L*flip,ny=(bx-ax)/L*flip;
+    const ax2=ax+nx*off,ay2=ay+ny*off,bx2=bx+nx*off,by2=by+ny*off;
+    const p=exitPoint(A,ax2,ay2,bx2-ax2,by2-ay2),q=exitPoint(B,bx2,by2,ax2-bx2,ay2-by2);
+    return{nx,ny,off,p,q};
+  }
+  drawEdges(){
+    let s='';
+    for(const e of this.st.edges){
+      const g=this.geom(e);if(!g)continue;
+      const A=this.node(e.a),B=this.node(e.b);
+      const io=A.t==='io'||B.t==='io',ctx=this.mode==='context';
+      const mk=this.marks&&this.marks.e[e.id]||'',sel=this.sel&&this.sel.k==='e'&&this.sel.id===e.id;
+      const cls=`e${io?' io':''}${mk?' m-'+mk:''}${sel?' sel':''}`;
+      const mid=sel?'sel':mk||(io?'io':'');
+      s+=`<line class="${cls}" x1="${g.p[0]}" y1="${g.p[1]}" x2="${g.q[0]}" y2="${g.q[1]}"${ctx?'':` marker-end="url(#ah${mid})"`}/>`;
+      s+=`<line class="ehit" data-eid="${e.id}" x1="${g.p[0]}" y1="${g.p[1]}" x2="${g.q[0]}" y2="${g.q[1]}"/>`;
+      if(ctx){
+        const near=e.side==='b'?g.q:g.p,far=e.side==='b'?g.p:g.q;
+        const lx=near[0]+(far[0]-near[0])*0.22+g.nx*10*(g.off<0?-1:1),ly=near[1]+(far[1]-near[1])*0.22+g.ny*10*(g.off<0?-1:1);
+        s+=`<text class="cl${mk?' m-'+mk:''}" data-eid="${e.id}" x="${lx}" y="${ly+4}" text-anchor="middle">${esc(e.l||'(no label)')}</text>`;
+      }else if(e.l){
+        const mx=(g.p[0]+g.q[0])/2+g.nx*10*(g.off<0?-1:1),my=(g.p[1]+g.q[1])/2+g.ny*10*(g.off<0?-1:1);
+        s+=`<text class="el" x="${mx}" y="${my+4}" text-anchor="middle">${esc(e.l)}</text>`;
+      }
+    }
+    this.eg.innerHTML=s;
+  }
+  toolbar(){
+    if(this.ro)return;
+    const t=this.etb;
+    if(!this.sel){t.style.display='none';return}
+    let html='',x=0,y=0;
+    if(this.sel.k==='e'){
+      const e=this.edge(this.sel.id);if(!e){t.style.display='none';return}
+      const g=this.geom(e),A=this.node(e.a);x=(g.p[0]+g.q[0])/2;y=(g.p[1]+g.q[1])/2+24;
+      if(this.mode==='context')html=`<button data-x="flip">Move label to the other end</button><button data-x="elabel">Edit label</button><button data-x="del">Delete</button>`;
+      else{
+        if(A.t==='or')html+=`<button data-x="l:yes">yes</button><button data-x="l:no">no</button>`;
+        if(A.t==='loop')html+=`<button data-x="l:Continue">Continue</button><button data-x="l:Exit">Exit</button>`;
+        if(A.t==='or'||A.t==='loop')html+=`<button data-x="l:">no label</button>`;
+        html+=`<button data-x="rev">Reverse</button><button data-x="del">Delete</button>`;
+      }
+    }else{
+      const n=this.node(this.sel.id);if(!n){t.style.display='none';return}
+      const{w}=sz(n);x=n.x+w/2;y=n.y-34;
+      html=(SHAPES[n.t].named?`<button data-x="name">Rename</button>`:'')+`<button data-x="del">Delete</button>`;
+    }
+    t.innerHTML=html;t.style.display='flex';t.style.left=Math.max(4,Math.min(this.W-260,x-80))+'px';t.style.top=Math.max(2,y)+'px';
+  }
+  select(s){this.sel=s;this.ng.querySelectorAll('.nd').forEach(d=>d.classList.toggle('sel',!!(s&&s.k==='n'&&s.id===d.dataset.id)));this.drawEdges();this.toolbar()}
+  /* ---------- mutations ---------- */
+  addNode(t,x,y,n){
+    this.snap();const id='n'+this.seq++;const{w,h}=SHAPES[t];
+    const node={id,t,x:Math.round(Math.max(0,Math.min(this.W-w,x-w/2))/10)*10,y:Math.round(Math.max(0,Math.min(this.H-h,y-h/2))/10)*10,n:n||''};
+    this.st.nodes.push(node);this.sel={k:'n',id};this.changed();
+    if(SHAPES[t].named&&!n)this.editName(id);
+    return id;
+  }
+  addEdge(a,b){
+    if(a===b)return;
+    if(this.st.edges.some(e=>e.a===a&&e.b===b)&&this.mode!=='context')return;
+    const A=this.node(a);this.snap();
+    const e={id:'e'+this.seq++,a,b,l:''};
+    if(this.mode==='context')e.side='a';
+    else if(A.t==='or'||A.t==='loop'){const used=this.st.edges.filter(f=>f.a===a).map(f=>f.l);const opts=A.t==='or'?['yes','no']:['Continue','Exit'];e.l=opts.find(o=>!used.includes(o))||''}
+    this.st.edges.push(e);this.sel={k:'e',id:e.id};this.changed();
+    if(this.mode==='context')this.editEdgeLabel(e.id);
+  }
+  delSel(){
+    if(!this.sel)return;this.snap();
+    if(this.sel.k==='n'){const id=this.sel.id;this.st.nodes=this.st.nodes.filter(n=>n.id!==id);this.st.edges=this.st.edges.filter(e=>e.a!==id&&e.b!==id)}
+    else this.st.edges=this.st.edges.filter(e=>e.id!==this.sel.id);
+    this.sel=null;this.changed();
+  }
+  editName(id){
+    const d=this.ng.querySelector(`.nd[data-id="${id}"]`);if(!d)return;const n=this.node(id);
+    const sp=d.querySelector('.nm');sp.innerHTML=`<input value="${esc(n.n)}" placeholder="name, Enter">`;
+    const i=sp.querySelector('input');i.focus();i.select();let done=false;
+    this.pending=()=>{if(done)return;done=true;if(i.value.trim()!==n.n){this.snap();n.n=i.value.trim()}};
+    const fin=save=>{if(done)return;done=true;this.pending=null;if(save&&i.value.trim()!==n.n){this.snap();n.n=i.value.trim()}this.changed()};
+    i.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter')fin(true);if(ev.key==='Escape')fin(false)});
+    i.addEventListener('blur',()=>fin(true));i.addEventListener('pointerdown',ev=>ev.stopPropagation());
+  }
+  editEdgeLabel(id){
+    const e=this.edge(id),g=this.geom(e);if(!g)return;
+    const box=document.createElement('div');box.className='elin';box.style.left=((g.p[0]+g.q[0])/2-90)+'px';box.style.top=((g.p[1]+g.q[1])/2-14)+'px';
+    box.innerHTML=`<input value="${esc(e.l)}" placeholder="verb phrase, Enter">`;this.board.appendChild(box);
+    const i=box.querySelector('input');i.focus();i.select();let done=false;
+    this.pending=()=>{if(done)return;done=true;box.remove();if(i.value.trim()!==e.l){this.snap();e.l=i.value.trim()}};
+    const fin=save=>{if(done)return;done=true;this.pending=null;box.remove();if(save&&i.value.trim()!==e.l){this.snap();e.l=i.value.trim()}this.changed()};
+    i.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter')fin(true);if(ev.key==='Escape')fin(false)});
+    i.addEventListener('blur',()=>fin(true));i.addEventListener('pointerdown',ev=>ev.stopPropagation());
+  }
+  renderChips(){
+    const c=$('.chips',this.root);if(!c)return;
+    c.style.display=this.hints?'flex':'none';
+    c.innerHTML=this.chips.map((t,i)=>`<span class="chip${this.chipSel===i?' sel':''}" data-c="${i}">${esc(t)}</span>`).join('')+'<span class="tip">Drag a chip onto a shape to name it, or tap a chip then tap a shape.</span>';
+  }
+  /* ---------- events ---------- */
+  bind(){
+    const r=this.root;
+    r.addEventListener('pointerdown',()=>{ACTIVE=this});
+    $('.tbar',r).addEventListener('click',e=>{const a=e.target.dataset.a;if(a==='undo')this.undo();if(a==='del')this.delSel();if(a==='clear'&&this.st.nodes.length&&confirm('Clear the whole canvas?')){this.snap();this.st={nodes:[],edges:[]};this.sel=null;this.changed()}});
+    const hc=$('[data-a="hints"]',r);if(hc)hc.addEventListener('change',()=>{this.hints=hc.checked;this.chipSel=null;this.renderChips()});
+    this.etb.addEventListener('pointerdown',e=>e.stopPropagation());
+    this.etb.addEventListener('click',e=>{
+      const x=e.target.dataset.x;if(!x)return;
+      if(x==='del')return this.delSel();
+      if(x==='name')return this.editName(this.sel.id);
+      const ed=this.edge(this.sel.id);if(!ed)return;
+      if(x==='elabel')return this.editEdgeLabel(ed.id);
+      this.snap();
+      if(x==='flip')ed.side=ed.side==='b'?'a':'b';
+      if(x==='rev'){const t=ed.a;ed.a=ed.b;ed.b=t}
+      if(x.startsWith('l:'))ed.l=x.slice(2);
+      this.changed();
+    });
+    // nodes: move, connect, double-click rename, chip naming
+    let lastTap={id:null,t:0};
+    this.ng.addEventListener('pointerdown',e=>{
+      const d=e.target.closest('.nd');if(!d||e.target.closest('input'))return;
+      const id=d.dataset.id,n=this.node(id);e.preventDefault();
+      if(this.chipSel!=null&&SHAPES[n.t].named){this.snap();n.n=this.chips[this.chipSel];this.chipSel=null;this.renderChips();this.changed();return}
+      if(e.target.classList.contains('port')||e.shiftKey)return this.connectFrom(id,e);
+      const now=Date.now();
+      if(lastTap.id===id&&now-lastTap.t<380&&SHAPES[n.t].named){lastTap={id:null,t:0};return this.editName(id)}
+      lastTap={id,t:now};
+      this.select({k:'n',id});
+      const p0=this.pt(e),ox=p0[0]-n.x,oy=p0[1]-n.y,before=JSON.stringify(this.st);let moved=false;
+      const{w,h}=sz(n);
+      const mv=ev=>{const q=this.pt(ev);const nx=Math.round(Math.max(0,Math.min(this.W-w,q[0]-ox))/10)*10,ny=Math.round(Math.max(0,Math.min(this.H-h,q[1]-oy))/10)*10;if(nx!==n.x||ny!==n.y){n.x=nx;n.y=ny;moved=true;d.style.left=nx+'px';d.style.top=ny+'px';this.drawEdges();this.toolbar()}};
+      const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);if(moved){this.hist.push(before);this.marks=null;this.render();this.onEdit&&this.onEdit()}};
+      window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);
+    });
+    this.eg.addEventListener('pointerdown',e=>{const id=e.target.dataset&&e.target.dataset.eid;if(!id)return;e.stopPropagation();
+      if(this.mode==='context'&&e.target.tagName==='text'&&this.sel&&this.sel.k==='e'&&this.sel.id===id)return this.editEdgeLabel(id);
+      this.select({k:'e',id})});
+    this.board.addEventListener('pointerdown',e=>{if(e.target===this.board||e.target.closest('svg.edges')&&!(e.target.dataset&&e.target.dataset.eid))this.select(null)});
+    // palette: drag a shape in, or click to drop it in view
+    $('.pal',r).addEventListener('pointerdown',e=>{
+      const pi=e.target.closest('.pi');if(!pi)return;e.preventDefault();const t=pi.dataset.t;
+      const ghost=pi.cloneNode(true);ghost.className='ghost';document.body.appendChild(ghost);
+      const sx=e.clientX,sy=e.clientY;let far=false;
+      const mv=ev=>{ghost.style.left=ev.clientX-30+'px';ghost.style.top=ev.clientY-16+'px';if(Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)>6)far=true};mv(e);
+      const up=ev=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);ghost.remove();
+        const wr=$('.cwrap',r).getBoundingClientRect();
+        if(far&&ev.clientX>wr.left&&ev.clientX<wr.right&&ev.clientY>wr.top&&ev.clientY<wr.bottom){const p=this.pt(ev);this.addNode(t,p[0],p[1])}
+        else if(!far){const p=[wr.left+wr.width/2+(Math.random()*120-60),wr.top+Math.min(wr.height,400)/2+(Math.random()*80-40)];const q=this.pt({clientX:p[0],clientY:p[1]});this.addNode(t,q[0],q[1])}};
+      window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);
+    });
+    // hint chips
+    const ch=$('.chips',r);
+    if(ch)ch.addEventListener('pointerdown',e=>{
+      const c=e.target.closest('.chip');if(!c)return;e.preventDefault();const i=+c.dataset.c;
+      const ghost=document.createElement('div');ghost.className='ghost chip';ghost.textContent=this.chips[i];document.body.appendChild(ghost);
+      const sx=e.clientX,sy=e.clientY;let far=false;
+      const mv=ev=>{ghost.style.left=ev.clientX-20+'px';ghost.style.top=ev.clientY-12+'px';if(Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)>6)far=true};mv(e);
+      const up=ev=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);ghost.remove();
+        if(!far){this.chipSel=this.chipSel===i?null:i;this.renderChips();return}
+        const el=document.elementFromPoint(ev.clientX,ev.clientY);const d=el&&el.closest('.nd');
+        if(d&&this.root.contains(d)){const n=this.node(d.dataset.id);if(SHAPES[n.t].named){this.snap();n.n=this.chips[i];this.changed()}}};
+      window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);
+    });
+    this.renderChips();
+  }
+  connectFrom(id,e){
+    const A=this.node(id),[cx,cy]=center(A);const rb=this.rubber;rb.style.display='';
+    rb.setAttribute('x1',cx);rb.setAttribute('y1',cy);rb.setAttribute('x2',cx);rb.setAttribute('y2',cy);
+    const mv=ev=>{const p=this.pt(ev);rb.setAttribute('x2',p[0]);rb.setAttribute('y2',p[1])};
+    const up=ev=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);rb.style.display='none';
+      const el=document.elementFromPoint(ev.clientX,ev.clientY);const d=el&&el.closest('.nd');
+      if(d&&this.root.contains(d)&&d.dataset.id!==id)this.addEdge(id,d.dataset.id)};
+    window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);
+  }
+}
+document.addEventListener('keydown',e=>{
+  if(!ACTIVE||ACTIVE.ro||!document.body.contains(ACTIVE.root))return;
+  if(e.target.closest&&e.target.closest('input,textarea,select'))return;
+  if((e.key==='Delete'||e.key==='Backspace')&&ACTIVE.sel){e.preventDefault();ACTIVE.delSel()}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();ACTIVE.undo()}
+  if(e.key==='Escape')ACTIVE.select(null);
+});
+
+/* ============================== reference models ==============================
+   dsl: {nodes:[[id,t,name,x,y,opt,alt]], edges:[[a,b,label,opt]], groups:[{name,why,items:['n:id','e:i'],forbid,noExtra,noBelow}], frag, kw:{id:RegExp}, below:[names]}
+   An edge whose source is a 'label' node attaches that stream label to its target. */
+function buildRef(d){
+  const nodes={};
+  for(const[id,t,n,x,y,opt,alt]of d.nodes)nodes[id]={id,t,n:n||'',x,y,opt:!!opt,alt:alt||[],kw:d.kw&&d.kw[id]};
+  const edges=d.edges.map(([a,b,l,opt],i)=>({i,a,b,l:l||'',opt:!!opt,label:nodes[a].t==='label'}));
+  return{nodes,edges,groups:d.groups||[],frag:!!d.frag,below:d.below||[],W:d.W,H:d.H};
+}
+/* the model answer as an editor state, so it can be drawn like a user diagram */
+function refToState(ref){
+  const nodes=Object.values(ref.nodes).map(n=>({id:n.id,t:n.t,x:n.x,y:n.y,n:n.n,num:n.num}));
+  const edges=[];let k=0;
+  const labelled={};for(const e of ref.edges)if(e.label)labelled[e.b]=e.a;
+  for(const e of ref.edges){
+    if(e.label){edges.push({id:'r'+k++,a:e.a,b:e.b,l:''});continue}
+    // START → block becomes START → label → block when the block's stream has a label
+    if(ref.nodes[e.a].t==='start'&&labelled[e.b]){edges.push({id:'r'+k++,a:e.a,b:labelled[e.b],l:''});continue}
+    edges.push({id:'r'+k++,a:e.a,b:e.b,l:e.l});
+  }
+  return{nodes,edges};
+}
+
+/* ============================== grader ============================== */
+function grade(ref,st){
+  const U={};for(const n of st.nodes)U[n.id]={...n};
+  const isT=(id,...ts)=>U[id]&&ts.includes(U[id].t);
+  // all STARTs are one START, all ENDs one END
+  const canon=id=>isT(id,'start')?'START':isT(id,'end')?'END':id;
+  let E=st.edges.filter(e=>U[e.a]&&U[e.b]).map(e=>({a:canon(e.a),b:canon(e.b),l:e.l||'',orig:[e.id]}));
+  if(ref.frag)E=E.filter(e=>!['START','END'].includes(e.a)&&!['START','END'].includes(e.b));
+  const typeOf=id=>id==='START'?'start':id==='END'?'end':U[id]&&U[id].t;
+  // stream labels attach to what they point at; then labels and Parallel shapes are see-through
+  const userLabels=E.filter(e=>typeOf(e.a)==='label').map(e=>({L:e.a,b:e.b,orig:e.orig}));
+  for(const id of Object.keys(U).filter(id=>isT(id,'par','label'))){
+    const ins=E.filter(e=>e.b===id),outs=E.filter(e=>e.a===id);
+    E=E.filter(e=>e.a!==id&&e.b!==id);
+    for(const i of ins)for(const o of outs)if(i.a!==o.b)E.push({a:i.a,b:o.b,l:i.l||o.l,orig:[...i.orig,...o.orig]});
+  }
+  const hasStart=st.nodes.some(n=>n.t==='start'),hasEnd=st.nodes.some(n=>n.t==='end');
+  // ---- map reference shapes to user shapes
+  const map={},nameBad={},used=new Set();
+  const R=Object.values(ref.nodes);
+  for(const r of R){if(r.t==='start'&&hasStart)map[r.id]='START';if(r.t==='end'&&hasEnd)map[r.id]='END'}
+  const score=(r,u)=>{
+    const t=norm(u.n);if(!t)return 0;
+    const cands=[r.n,...r.alt].map(norm);
+    if(cands.includes(t))return 3;
+    if(r.kw&&r.kw.test(t))return 2;
+    if(r.t==='loop'&&loopLike(r.n,t))return 2;
+    if(cands.some(c=>fuzzy(t,c)))return 1.5;
+    return 0;
+  };
+  const named=R.filter(r=>SHAPES[r.t].named),pairs=[];
+  for(const r of named)for(const u of Object.values(U))if(SHAPES[u.t].named){const s=score(r,u);if(s>0)pairs.push([s+(r.t===u.t?0.5:0),r.id,u.id])}
+  pairs.sort((x,y)=>y[0]-x[0]);
+  for(const[,ri,ui]of pairs)if(!map[ri]&&!used.has(ui)){map[ri]=ui;used.add(ui)}
+  for(const r of R.filter(r=>r.t==='sync'||r.t==='par')){const u=Object.values(U).find(u=>u.t===r.t&&!used.has(u.id));if(u){map[r.id]=u.id;used.add(u.id)}}
+  // second pass: same type, sits where the reference shape sits, but the name did not match
+  const nb=(id,G)=>new Set(G.flatMap(e=>e.a===id?[e.b]:e.b===id?[e.a]:[]));
+  for(let pass=0;pass<2;pass++)for(const r of R.filter(r=>!map[r.id]&&!['start','end'].includes(r.t))){
+    const rn=[...nb(r.id,ref.edges.filter(e=>!e.label))].map(x=>map[x]).filter(Boolean);
+    let best=null,bs=0;
+    for(const u of Object.values(U).filter(u=>!used.has(u.id)&&(u.t===r.t||(['act','comp'].includes(u.t)&&['act','comp'].includes(r.t))))){
+      const un=nb(u.id,E);const s=rn.filter(x=>un.has(x)).length;if(s>bs){bs=s;best=u}
+    }
+    if(best&&bs>=1){map[r.id]=best.id;used.add(best.id);nameBad[r.id]=true}
+  }
+  // ---- judge shapes
+  const nodeRes={},msgs=[],warn=[];
+  for(const r of R){
+    const u=map[r.id];
+    if(!u){nodeRes[r.id]={ok:r.opt,miss:!r.opt};continue}
+    let ok=true,why='';
+    if(nameBad[r.id]){ok=false;why=`named “${U[u]?U[u].n:''}”, expected something like “${r.n}”`}
+    const ut=typeOf(u);
+    if(ut!==r.t){ok=false;why=(why?why+'; ':'')+`drawn as ${TNAME[ut]}, should be ${TNAME[r.t]}${r.t==='comp'?' (double border: it opens one level down)':r.t==='or'?' (a question with two exits)':r.t==='loop'?' (it repeats and asks the exit question)':''}`}
+    if(ok&&['act','comp'].includes(r.t)&&U[u]){const f=norm(U[u].n).split(' ')[0];if(f.endsWith('s')&&!norm(r.n).split(' ')[0].endsWith('s'))warn.push(`“${U[u].n}”: block names are commands (“${r.n}”), not table wording.`)}
+    nodeRes[r.id]={ok,u,why};
+  }
+  // ---- judge connections
+  const edgeRes=[],usedE=new Set();
+  ref.edges.forEach((e,i)=>{
+    const ua=map[e.a],ub=map[e.b];
+    if(e.label){
+      const hit=ua&&ub&&userLabels.find(x=>x.L===ua&&x.b===ub);
+      if(hit)hit.orig.forEach(o=>usedE.add(o));
+      edgeRes[i]={ok:!!hit||e.opt,miss:!hit&&!e.opt,why:hit?'':`stream label “${ref.nodes[e.a].n}” should sit at the start of the stream that begins with “${ref.nodes[e.b].n}”`};return;
+    }
+    if(!ua||!ub){edgeRes[i]={ok:e.opt,miss:!e.opt,why:''};return}
+    const f=E.find(x=>x.a===ua&&x.b===ub);
+    if(f){f.used=true;f.orig.forEach(o=>usedE.add(o));
+      const lok=!e.l||f.l.toLowerCase()===e.l.toLowerCase();
+      edgeRes[i]={ok:lok,why:lok?'':`the arrow ${desc(ref,e.a)} → ${desc(ref,e.b)} must be labelled “${e.l}”${f.l?`, not “${f.l}”`:''}`,orig:f.orig};return}
+    const rv=E.find(x=>x.a===ub&&x.b===ua);
+    if(rv){rv.used=true;rv.orig.forEach(o=>usedE.add(o));edgeRes[i]={ok:false,why:`${desc(ref,e.a)} → ${desc(ref,e.b)} points the wrong way`,orig:rv.orig};return}
+    edgeRes[i]={ok:e.opt,miss:!e.opt,why:''};
+  });
+  // ---- extras
+  const inv={};for(const k in map)inv[map[k]]=k;
+  const extraNodes=Object.values(U).filter(u=>!inv[u.id]&&!['start','end','par'].includes(u.t)&&!(u.t==='label'&&!ref.frag&&false));
+  const extraEdges=E.filter(x=>!x.used&&(inv[x.a]||x.a==='START')&&(inv[x.b]||x.b==='END'));
+  const belowHit=extraNodes.filter(u=>ref.below.some(b=>fuzzy(u.n,b,0.7)));
+  // ---- generic rules, whatever the question
+  for(const u of Object.values(U)){
+    const outs=st.edges.filter(e=>e.a===u.id),ins=st.edges.filter(e=>e.b===u.id);
+    if(u.t==='loop'){
+      const ls=outs.map(e=>e.l);
+      if(!(ls.includes('Continue')&&ls.includes('Exit')))warn.push(`LOOP “${u.n||'unnamed'}” needs two arrows out, labelled Continue and Exit. Click an arrow to label it.`);
+      if(u.n&&!/\?\s*$/.test(u.n))warn.push(`The LOOP block asks the exit question: end “${u.n}” with a question mark.`);
+      if(!u.n||/^repeat\b/i.test(u.n))warn.push('“Repeat” is not a question. The LOOP holds the exit criterion.');
+    }
+    if(u.t==='or'){const ls=outs.map(e=>e.l);if(outs.length<2)warn.push(`OR “${u.n||'unnamed'}” needs two exits leaving the block as separate arrows.`);else if(!(ls.includes('yes')&&ls.includes('no')))warn.push(`Label the OR “${u.n||'unnamed'}” exits yes and no (click each arrow).`)}
+    if(u.t==='io'){
+      if(ins.length!==1||outs.length!==1)warn.push(`I/O “${u.n||'unnamed'}” should have exactly one arrow in and one out: it joins two actions on two streams.`);
+    }
+    if(u.t==='sync'&&ins.length<2)warn.push('A SYNC takes two or more arrows in on its flat side, and one out at its point.');
+    if(u.t==='label'&&!outs.length)warn.push(`Stream label “${u.n}” is not attached. Connect it to the first block of its stream.`);
+  }
+  // flow arrows straight between two streams where an I/O belongs
+  for(const e of st.edges){const A=U[e.a],B=U[e.b];if(A&&B&&A.t!=='io'&&B.t!=='io'){const ra=inv[e.a],rb=inv[e.b];if(ra&&rb&&ref.edges.some(x=>x.a===ra&&ref.nodes[x.b].t==='io'&&ref.edges.some(y=>y.a===x.b&&y.b===rb)))warn.push(`“${A.n}” → “${B.n}” crosses between two streams as a plain arrow. An I/O never sits in the flow: put an I/O between them.`)}}
+  // ---- groups
+  const item=it=>{const[k,v]=it.split(':');return k==='n'?nodeRes[v]:edgeRes[+v]};
+  const groups=ref.groups.map(g=>{
+    let ok=g.items.every(it=>{const x=item(it);return x&&x.ok});
+    const notes=[];
+    if(g.forbid){const bad=Object.values(U).filter(u=>g.forbid.includes(u.t));if(bad.length){ok=false;notes.push(`there should be no ${g.forbid.map(t=>TNAME[t]).join(' or ')} here`)}}
+    if(g.noExtra&&(extraNodes.length||extraEdges.length)){ok=false;notes.push('remove the extra shapes or arrows')}
+    if(g.noBelow&&belowHit.length){ok=false;notes.push(`“${belowHit[0].n}” belongs to a remainder: it goes one level down, not on level 0`)}
+    const probs=g.items.map(it=>{const x=item(it);if(!x||x.ok)return null;const[k,v]=it.split(':');
+      if(k==='n')return x.miss?`missing ${desc(ref,v)}`:`${desc(ref,v)}: ${x.why}`;
+      const e=ref.edges[+v];return x.why||`missing arrow ${desc(ref,e.a)} → ${desc(ref,e.b)}${e.l?` (${e.l})`:''}`}).filter(Boolean);
+    return{name:g.name,ok,why:g.why,probs:[...new Set(probs)].concat(notes)};
+  });
+  for(const u of extraNodes)msgs.push(belowHit.includes(u)?`Extra “${u.n}”: that row belongs to a remainder. It goes one level down inside its composite, not here.`:`Extra ${TNAME[u.t]} “${u.n||'unnamed'}”: not in the model.`);
+  for(const x of extraEdges)msgs.push(`Extra arrow ${udesc(U,x.a)} → ${udesc(U,x.b)}.`);
+  if(!ref.frag&&!hasStart)msgs.push('No START. Every stream opens at START (the initial conditions).');
+  if(!ref.frag&&!hasEnd)msgs.push('No END. Every stream closes at END (the final conditions).');
+  // ---- marks for colouring the user's drawing
+  const marks={n:{},e:{}};
+  for(const r of R){const x=nodeRes[r.id];if(x.u&&U[x.u])marks.n[x.u]=x.ok?'ok':'bad'}
+  for(const u of extraNodes)marks.n[u.id]='extra';
+  edgeRes.forEach(x=>{if(x.orig)x.orig.forEach(o=>marks.e[o]=x.ok?'ok':'bad')});
+  for(const x of extraEdges)x.orig.forEach(o=>{if(!marks.e[o])marks.e[o]='extra'});
+  ref.edges.forEach((e,i)=>{if(e.label&&edgeRes[i].ok){const ua=map[e.a];userLabels.filter(x=>x.L===ua).forEach(x=>x.orig.forEach(o=>marks.e[o]='ok'))}});
+  return{groups,msgs,warn:[...new Set(warn)],marks,got:groups.filter(g=>g.ok).length,max:groups.length};
+}
+function desc(ref,id){const r=ref.nodes[id];if(!r)return id;if(r.t==='start')return'START';if(r.t==='end')return'END';return`${r.num?r.num+' ':''}${TNAME[r.t]} “${r.n}”`}
+function udesc(U,id){if(id==='START'||id==='END')return id;const u=U[id];return u?`“${u.n||TNAME[u.t]}”`:id}
+
+/* ============================== context-diagram grading ============================== */
+// ref: {nodes:{id:name}, arcs:[[s,verb,o,noun]]}; user arcs: {a,b,l,side}
+function verbish(l,noun){const w=norm(l).split(' ');return!!w[0]&&w[0].endsWith('s')&&w[0]!==norm(noun).split(' ')[0]}
+function gradeCtx(q,st){
+  const ids=new Set(st.nodes.map(n=>n.id)),msgs=[];
+  const res=q.arcs.map(([s,v,o,noun])=>{
+    const cand=st.edges.filter(e=>(e.a===s&&e.b===o)||(e.a===o&&e.b===s));
+    if(!cand.length)return{ok:false,why:`the arc “${v}” between the ${q.short[s]} and the ${q.short[o]} is gone`};
+    let best=null;
+    for(const e of cand){
+      const subj=e.side==='b'?e.b:e.a,lab=e.l||'';
+      const labOk=norm(lab)===norm(v)||(verbish(lab,noun)&&(fuzzy(lab,v,0.5)||words(lab).some(w=>words(noun).includes(w))||words(lab)[0]===words(v)[0]));
+      const r={e,subjOk:subj===s,labOk,lab,subj};
+      if(!best||(r.subjOk+r.labOk)>(best.subjOk+best.labOk))best=r;
+    }
+    const why=!best.labOk?`“${best.lab}” is not a verb phrase that says what the ${q.short[s]} does (expected something like “${v}”)`:!best.subjOk?`it reads “the ${q.short[best.subj]} ${best.lab} the ${q.short[best.subj===s?o:s]}”: the label sits beside the wrong box`:'';
+    return{ok:best.subjOk&&best.labOk,why,e:best.e};
+  });
+  const extraNodes=st.nodes.filter(n=>!q.nodes[n.id]);
+  const missingNodes=Object.keys(q.nodes).filter(id=>!ids.has(id));
+  const usedE=new Set(res.filter(r=>r.e).map(r=>r.e.id));
+  const extraEdges=st.edges.filter(e=>!usedE.has(e.id));
+  // the planted defect
+  let fixed;
+  if(q.defect.type==='bnd')fixed=!ids.has('x');
+  else fixed=res[q.defect.arc].ok;
+  const allOk=fixed&&res.every(r=>r.ok)&&!extraNodes.length&&!missingNodes.length&&!extraEdges.length;
+  res.forEach(r=>{if(!r.ok)msgs.push(cap(r.why)+'.')});
+  for(const n of extraNodes)msgs.push(`“${n.n}” is still on the diagram. ${q.defect.type==='bnd'&&n.id==='x'?q.boundaryWhy:'It is not one of the externals.'}`);
+  for(const id of missingNodes)msgs.push(`The ${q.short[id]} box was deleted, but it is a real external.`);
+  for(const e of extraEdges)if(e.a!=='x'&&e.b!=='x')msgs.push(`Extra arc “${e.l}”.`);
+  const marks={n:{},e:{}};
+  res.forEach(r=>{if(r.e)marks.e[r.e.id]=r.ok?'ok':'bad'});
+  extraNodes.forEach(n=>marks.n[n.id]='bad');
+  return{got:fixed+allOk,max:2,fixed,allOk,msgs,marks};
+}
+
+/* ============================== question builders ============================== */
+function sysIdx(sc){return sc.cols.findIndex(c=>c.includes('(system)'))}
+function tableRows(sc,k){
+  const sys=sysIdx(sc),sp=sc.sp,out=k==='A'?sp.a:sp.b;
+  const rows=[{who:sc.r1[0],text:sc.r1[1],c:'sh'},{who:sys,text:sc.r2[0],c:'sh'}];
+  if(sp.loop&&k!==sp.yes)for(let i=0;i<3;i++)rows.push({who:sys,text:`${sp.e}: ${out}${i===2?(sp.end||', and the third attempt is used up'):''}`,c:'lp'});
+  else rows.push({who:sys,text:`${sp.e}: ${out}`,c:sp.loop?'lp':'or'});
+  for(const r of sc[k].rows)rows.push({who:r[0],text:r[1],c:'rm',same:!!r[4]});
+  return rows;
+}
+function gridTable(name,cols,init,entries,fin,hl,focus){
+  const trs=[];
+  for(const e of entries){if(e.same&&trs.length)trs[trs.length-1].cells[e.who]=e.text;else trs.push({c:e.c||'',cells:{[e.who]:e.text}})}
+  let h=`<div class="tname">${esc(name)}</div><table class="uc${hl?' hl':''}"><tr class="cond"><td colspan="${cols.length+1}"><b>Initial conditions</b> ${esc(init)}</td></tr><tr><th></th>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>`;
+  trs.forEach((r,i)=>{h+=`<tr class="${r.c}${focus&&r.c==='rm'?' focus':''}"><td class="n">${i+1}</td>${cols.map((_,ci)=>`<td>${r.cells[ci]!=null?esc(r.cells[ci]):''}</td>`).join('')}</tr>`});
+  return h+`<tr class="cond"><td colspan="${cols.length+1}"><b>Final conditions</b> ${esc(fin)}</td></tr></table>`;
+}
+const tableHTML=(sc,k,hl,focus)=>gridTable(`Table ${k} · ${sc[k].n}`,sc.cols,sc.init,tableRows(sc,k),sc[k].fin,hl,focus);
+const legend=`<div class="legend"><span style="background:var(--sh)">shared, drawn once (C1)</span><span style="background:var(--lp)">repeated, the LOOP body (C2)</span><span style="background:var(--or)">where they part, the OR (C3)</span><span class="mute">grey: remainder, one level down (C5)</span></div>`;
+
+/* Task 3: level 0 from two tables */
+function refLevel0(sc){
+  const loop=!!sc.sp.loop,yesK=sc.sp.yes,noK=yesK==='A'?'B':'A',ini=clean(sc.cols[sc.r1[0]]);
+  const below=[...sc.A.rows,...sc.B.rows].map(r=>r[2]);
+  const N=[['S','start','',18,193],['LI','label',ini,62,57,0,[sc.cols[sc.r1[0]]]],['LS','label','Station',62,317,0,['The station','Station (system)']],
+    ['v1','act',sc.r1[2],190,45],['io','io',sc.io,205,170],['v2','act',sc.r2[1],190,305]];
+  const E=[['LI','v1'],['LS','v2'],['S','v1'],['S','v2'],['v1','io'],['io','v2']];
+  let G3,G4,G5,first;
+  if(loop){
+    N.push(['v3','loop',sc.sp.loop,410,295],['v4','act',sc.sp.c,690,170],['v5','or',sc.sp.or,580,385],['c6','comp',sc[yesK].comp,880,305],['c7','comp',sc[noK].comp,880,430],['E','end','',1080,373]);
+    E.push(['v2','v3'],['v3','v4','Continue'],['v4','v3'],['v3','v5','Exit'],['v5','c6','yes'],['v5','c7','no'],['c6','E'],['c7','E'],['v1','E','',1]);
+    G3={name:'Mark 3 · the LOOP',why:`Table ${noK} writes row 3 three times. That collapses into one block inside a LOOP (C2). The LOOP asks what ends the repetition: “${sc.sp.loop}”, and its body is “${sc.sp.c}”.`,items:['n:v3','n:v4','e:6','e:7','e:8']};
+    G4={name:'Mark 4 · the OR',why:`The OR on the LOOP’s Exit asks what differs, the outcome after the colon (“${sc.sp.a}” vs “${sc.sp.b}”): “${sc.sp.or}”.`,items:['n:v5','e:9']};
+    G5={name:'Mark 5 · one composite per table',why:`yes → “${sc[yesK].comp}”, no → “${sc[noK].comp}”. Composites have a double border and open one level down. Nothing from a remainder goes on level 0.`,items:['n:c6','n:c7','e:10','e:11','e:12','e:13'],noBelow:1};
+  }else{
+    N.push(['v3','act',sc.sp.c,410,305],['v4','or',sc.sp.or,630,295],['c5','comp',sc[yesK].comp,880,215],['c6','comp',sc[noK].comp,880,400],['E','end','',1080,308]);
+    E.push(['v2','v3'],['v3','v4'],['v4','c5','yes'],['v4','c6','no'],['c5','E'],['c6','E'],['v1','E','',1]);
+    G3={name:'Mark 3 · the shared check, no LOOP',why:`Nothing repeats, so there is no LOOP. The tables differ only after the colon of row 3, so that check is drawn once as an action: “${sc.sp.c}”.`,items:['n:v3','e:6'],forbid:['loop']};
+    G4={name:'Mark 4 · the OR',why:`The OR after the check asks what differs (“${sc.sp.a}” vs “${sc.sp.b}”): “${sc.sp.or}”.`,items:['n:v4','e:7']};
+    G5={name:'Mark 5 · one composite per table',why:`yes → “${sc[yesK].comp}”, no → “${sc[noK].comp}”. Composites have a double border and open one level down. Nothing from a remainder goes on level 0.`,items:['n:c5','n:c6','e:8','e:9','e:10','e:11'],noBelow:1};
+  }
+  const ref=buildRef({nodes:N,edges:E,below,W:1180,H:520,kw:loop?{c6:sc[yesK].kw,c7:sc[noK].kw}:{c5:sc[yesK].kw,c6:sc[noK].kw},groups:[
+    {name:'Mark 1 · labelled streams and the I/O',why:`The initiator gets its own stream, labelled “${ini}”, and the system’s is “Station”, both opening at START. Row 1 names the station, so its I/O goes to the station’s next entry. Name it after what is handed over: “${sc.io}”.`,items:['e:0','e:1','e:2','e:3','n:io','e:4','e:5']},
+    {name:'Mark 2 · the shared rows, drawn once',why:`Rows 1 and 2 are identical in both tables (C1): “${sc.r1[2]}” on the initiator’s stream, “${sc.r2[1]}” on the station’s. Command form, nothing after a colon.`,items:['n:v1','n:v2']},G3,G4,G5]});
+  let i=1;for(const id of loop?['v1','v2','v3','v4','v5','c6','c7']:['v1','v2','v3','v4','c5','c6'])ref.nodes[id].num='V.'+i++;
+  return ref;
+}
+/* one stream per column, blocks in row order, I/Os where an entry names another asset */
+function refChain(cols,rows,pn,opts={}){
+  let ci=-1;const ent=rows.map((r,k)=>{if(!r[4])ci++;return{k,who:r[0],cmd:r[2],io:r[3],col:ci,text:r[1]}});
+  const lanes=[...new Set(ent.map(e=>e.who))].sort((a,b)=>a-b);
+  const yc=i=>70+i*140,X=c=>190+c*215,last=yc(lanes.length-1),mid=(yc(0)+last)/2;
+  const N=[['S','start','',20,mid-22]],E=[],g1=[],g2=[],g3=[],g4=[];
+  lanes.forEach((li,i)=>N.push(['L'+i,'label',clean(cols[li]),58,yc(i)-13,0,[cols[li]]]));
+  ent.forEach(e=>N.push(['b'+e.k,'act',e.cmd,X(e.col),yc(lanes.indexOf(e.who))-24]));
+  const W=X(ci+1)+90;N.push(['E','end','',W-60,mid-22]);
+  lanes.forEach((li,i)=>{
+    const seq=ent.filter(e=>e.who===li);
+    g1.push('e:'+E.length);E.push(['L'+i,'b'+seq[0].k]);
+    g1.push('e:'+E.length);E.push(['S','b'+seq[0].k]);
+    for(let j=1;j<seq.length;j++){g2.push('e:'+E.length);E.push(['b'+seq[j-1].k,'b'+seq[j].k])}
+    g4.push('e:'+E.length);E.push(['b'+seq[seq.length-1].k,'E']);
+  });
+  ent.forEach(e=>{
+    g2.push('n:b'+e.k);if(!e.io)return;
+    const tgt=ent.find(t=>t.col===e.col+1&&t.who!==e.who)||ent.find(t=>t.k>e.k&&t.who!==e.who);
+    const a=yc(lanes.indexOf(e.who)),b=yc(lanes.indexOf(tgt.who));let my=(a+b)/2;
+    if(lanes.some((_,i)=>Math.abs(yc(i)-my)<35))my-=55;
+    N.push(['i'+e.k,'io',e.io,X(e.col)+150,my-21]);
+    g3.push('n:i'+e.k,'e:'+E.length);E.push(['b'+e.k,'i'+e.k]);
+    g3.push('e:'+E.length);E.push(['i'+e.k,'b'+tgt.k]);
+  });
+  const nIO=ent.filter(e=>e.io).length;
+  const ref=buildRef({nodes:N,edges:E,W:Math.max(W,700),H:last+110,groups:[
+    {name:'Streams',why:`One stream per column that acts (${lanes.map(li=>`“${clean(cols[li])}”`).join(', ')}), each labelled at its start and opening at START (step 2a ii and iv).`,items:g1},
+    {name:'Blocks in row order',why:'Every entry becomes a command block on its own column’s stream, joined by arrows in row order (step 2a i and ii). Two entries on one row run side by side on two streams.',items:g2},
+    {name:'I/Os',why:nIO?`${nIO} entr${nIO>1?'ies name':'y names'} another asset, so ${nIO} I/O${nIO>1?'s':''}: ${ent.filter(e=>e.io).map(e=>`“${e.io}”`).join(', ')}. Sending or telling: the I/O goes to that asset’s next entry. Receiving: it comes from that asset’s last entry (step 2a iii).`:'No entry names another asset, so there are no I/Os.',items:g3,noExtra:0},
+    {name:'Streams close at END',why:'Each stream closes at END, which stands for the final conditions.',items:g4}]});
+  ent.forEach((e,j)=>ref.nodes['b'+e.k].num=`${pn}.${j+1}`);
+  return ref;
+}
+function refFrag(d){
+  const ref=buildRef({...d,frag:1,groups:[
+    {name:'The right shapes',why:'Every block, decision and I/O the behaviour needs, each with the right construct.',items:d.nodes.map(n=>'n:'+n[0]),forbid:d.forbid},
+    {name:'The right wiring',why:'Arrows in the right order and direction, LOOP exits labelled Continue and Exit, OR exits yes and no, nothing extra.',items:d.edges.map((_,i)=>'e:'+i),noExtra:1}]});
+  return ref;
+}
+const IDIOM_LAYOUT={
+  retry:v=>({nodes:[['loopQ','loop',v.loopQ,30,60],['body','act',v.body,310,60],['orQ','or',v.orQ,200,190],['yes','act',v.yes,470,150],['no','act',v.no,470,240]],edges:[['loopQ','body','Continue'],['body','loopQ'],['loopQ','orQ','Exit'],['orQ','yes','yes'],['orQ','no','no']]}),
+  timeout:v=>({nodes:[['first','act',v.first,20,110],['await','act',v.await,250,40],['wait','act',v.wait,250,180],['sync','sync','',480,92],['orQ','or',v.orQ,590,103],['yes','act',v.yes,830,50],['no','act',v.no,830,170]],edges:[['first','await'],['first','wait'],['await','sync'],['wait','sync'],['sync','orQ'],['orQ','yes','yes'],['orQ','no','no']]}),
+  degraded:v=>({nodes:[['check','act',v.check,20,100],['orQ','or',v.orQ,220,93],['full','act',v.full,460,40],['reduced','act',v.reduced,460,170],['next','act',v.next,700,100]],edges:[['check','orQ'],['orQ','full','yes'],['orQ','reduced','no'],['full','next'],['reduced','next']]}),
+  handoff:v=>({nodes:[['laneA','label',v.laneA,20,40],['actA','act',v.actA,220,30],['io','io',v.io,240,110],['laneB','label',v.laneB,20,195],['actB','act',v.actB,220,185]],edges:[['laneA','actA'],['laneB','actB'],['actA','io'],['io','actB']]})
+};
+
+/* ============================== question objects ============================== */
+// a question: {kind, el, editor, max, check()->{got,max,html}, answer()->element}
+function canvasQuestion(o){
+  // o: {kind, title, sub, prompt, ref | ctx, mode, chips, W, H, initial, extra(el), extraCheck()->{got,max,lines}}
+  const el=document.createElement('div');el.className='q';
+  el.innerHTML=`<h2>${o.title}</h2>${o.sub?`<p class="sub">${o.sub}</p>`:''}<div class="prompt">${o.prompt||''}</div><div class="xtra"></div><div class="edhost"></div><div class="fbhost"></div><div class="anshost"></div>`;
+  const ed=new Editor($('.edhost',el),{mode:o.mode||'action',W:o.W||1500,H:o.H||620,initial:o.initial,chips:o.chips||[]});
+  if(o.extra)o.extra($('.xtra',el));
+  const q={kind:o.kind,el,editor:ed,ref:o.ref,ctx:o.ctx,max:(o.ref?o.ref.groups.length:2)+(o.extraMax||0)};
+  q.check=()=>{
+    const r=o.ctx?gradeCtx(o.ctx,ed.st):grade(o.ref,ed.st);
+    ed.marks=r.marks;ed.render();
+    let got=r.got,max=r.max,lines=[];
+    if(o.extraCheck){const x=o.extraCheck();got+=x.got;max+=x.max;lines=x.lines}
+    let html=`<div class="score">${got} / ${max}</div><ul>`;
+    for(const l of lines)html+=`<li>${l}</li>`;
+    if(o.ctx){
+      html+=`<li><span class="${r.fixed?'g':'r'}">${r.fixed?'✓':'✗'} Defect fixed.</span> ${esc(o.ctx.defectWhy)}</li><li><span class="${r.allOk?'g':'r'}">${r.allOk?'✓':'✗'} Whole diagram right.</span> Every arc reads as a sentence, every external is real, nothing else broken.</li>`;
+    }else for(const g of r.groups)html+=`<li><span class="${g.ok?'g':'r'}">${g.ok?'✓':'✗'} ${esc(g.name)}.</span> ${esc(g.why)}${!g.ok&&g.probs.length?`<div class="probs">${g.probs.map(p=>'• '+esc(p)).join('<br>')}</div>`:''}</li>`;
+    html+='</ul>';
+    const notes=[...r.msgs,...(r.warn||[])];
+    if(notes.length)html+=`<div class="notes"><b>Also check</b><br>${notes.map(n=>'• '+esc(n)).join('<br>')}</div>`;
+    html+='<p class="tip">Green: matches the model. Red: right place, wrong name, type or label. Amber: not in the model.</p>';
+    $('.fbhost',el).innerHTML=`<div class="fb">${html}</div>`;
+    return{got,max};
+  };
+  q.answer=()=>{
+    const h=$('.anshost',el);h.innerHTML='<h3>Model answer</h3><p class="mute">Names may differ. Constructs and wiring may not. Positions never matter.</p>';
+    const box=document.createElement('div');h.appendChild(box);
+    if(o.ctx)new Editor(box,{mode:'context',W:o.W,H:o.H,initial:o.ctx.solution,readonly:true});
+    else new Editor(box,{mode:'action',W:o.ref.W||1200,H:o.ref.H||520,initial:refToState(o.ref),readonly:true});
+    if(o.onAnswer)o.onAnswer(el);
+  };
+  return q;
+}
+const TIP_L0='Draw START, the two stream labels, the shared blocks with their I/O, then the LOOP or the check, the OR, and two composites to END.';
+function qLevel0(sc){
+  const ref=refLevel0(sc),yesK=sc.sp.yes,noK=yesK==='A'?'B':'A';
+  const ini=clean(sc.cols[sc.r1[0]]),other=sc.cols.filter((c,i)=>i!==sc.r1[0]&&i!==sysIdx(sc)).map(clean);
+  const chips=shuffle([...new Set([ini,'Station',other[0]||'Payment service',sc.r1[2],sc.io,sc.r2[1],sc.r2[0],sc.sp.c,`${sc.sp.e}: ${sc.sp.b}`,sc.sp.loop||`${cap(sc.sp.a)}, or out of attempts?`,sc.sp.or,sc.A.comp,sc.B.comp,sc[noK].rows[0][2]])]);
+  return canvasQuestion({kind:'l0',title:`Level 0 · ${esc(sc.t)}`,sub:'Tables A and B describe two scenarios of one use case. They start the same way. Draw level 0 for the pair: what both share, drawn once, and one composite block for each table’s remainder, which you name. Label the streams. Numbering is optional.',
+    prompt:`<div class="tbls"><div>${tableHTML(sc,'A')}</div><div>${tableHTML(sc,'B')}</div></div><p class="tip">${TIP_L0}</p>`,ref,chips,W:1300,H:620,
+    onAnswer:el=>{$('.prompt',el).innerHTML=`<div class="tbls"><div>${tableHTML(sc,'A',1)}</div><div>${tableHTML(sc,'B',1)}</div></div>${legend}`}});
+}
+function qLevel1(sc){
+  const k=rnd(['A','B']),loop=!!sc.sp.loop,yesK=sc.sp.yes,pn=k===yesK?(loop?6:5):(loop?7:6);
+  const rows=sc[k].rows,ref=refChain(sc.cols,rows,'V.'+pn);
+  const o=sc[k==='A'?'B':'A'].rows;
+  const chips=shuffle([...new Set([...rows.map(r=>r[2]),...rows.map(r=>r[3]).filter(Boolean),...[...new Set(rows.map(r=>r[0]))].map(i=>clean(sc.cols[i])),rows[0][1],o[o.length-1][2],'Network operator'])]);
+  return canvasQuestion({kind:'l1',title:`One level down · V.${pn} “${esc(sc[k].comp)}”`,sub:`Level 0 for “${esc(sc.t)}” sends the OR’s ${k===yesK?'yes':'no'} exit to the composite V.${pn} “${esc(sc[k].comp)}”. Draw its own diagram (C5): the highlighted rows of Table ${k}, converted with steps i to iv, numbered under V.${pn}. A child diagram opens at its own START and needs no initiator of its own.`,
+    prompt:tableHTML(sc,k,0,1),ref,chips,W:Math.max(1200,ref.W+100),H:Math.max(480,ref.H+60)});
+}
+function qTable(T){
+  if(T.prose){
+    const ref=buildRef(T);ref.W=T.W;ref.H=T.H;
+    const chips=shuffle([...new Set(Object.values(ref.nodes).filter(n=>SHAPES[n.t].named).map(n=>n.n).concat(['Repeat the process','Scan the RFID tag','Driver']))]);
+    return canvasQuestion({kind:'tb',title:`Draw the scenario · ${esc(T.t)}`,sub:`From ${esc(T.src)}. One stream per performer, labelled at its start. Actions in the order they happen. I/Os where something passes between streams.`,prompt:`<div class="card prose">${esc(T.prose)}</div>`,ref,chips,W:1600,H:560});
+  }
+  const ref=refChain(T.cols,T.rows,'N');
+  const rows=T.rows;
+  const chips=shuffle([...new Set([...rows.map(r=>r[2]),...rows.map(r=>r[3]).filter(Boolean),...[...new Set(rows.map(r=>r[0]))].map(i=>clean(T.cols[i])),(rows.find(r=>r[1].includes(':'))||rows[1])[1],'Technician'])]);
+  return canvasQuestion({kind:'tb',title:`Table to diagram · ${esc(T.t)}`,sub:'Convert the table with step 2a, i to iv. Walk the System column, then each other column as its own stream. Join the streams with I/Os where an entry names another asset. Label each stream with its column heading. START and END stand for the initial and final conditions.',
+    prompt:gridTable(T.t,T.cols,T.init,T.rows.map(r=>({who:r[0],text:r[1],same:!!r[4]})),T.fin),ref,chips,W:Math.max(1200,ref.W+100),H:Math.max(480,ref.H+60)});
+}
+function qIdiom(it){
+  const d=IDIOM_LAYOUT[it.k](it.v),ref=refFrag(d);
+  const same=shuffle(IB.filter(x=>x.k===it.k&&x!==it))[0];
+  const chips=shuffle([...new Set([...Object.values(it.v),...shuffle(Object.values(same.v)).slice(0,3)])]);
+  let sel=null;
+  return canvasQuestion({kind:'id',title:'Idiom · Task 2',sub:'Sketch the action-diagram fragment for this behaviour and name its idiom. A fragment needs no START or END.',
+    prompt:`<div class="card prose">${esc(it.s)}</div>`,ref,chips,W:1100,H:340,extraMax:1,
+    extra:x=>{x.innerHTML=`<div class="row"><b>Idiom:</b>${Object.entries(IDIOMS).map(([k,v])=>`<button data-k="${k}">${v.name}</button>`).join('')}</div>`;
+      x.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sel=b.dataset.k;x.querySelectorAll('[data-k]').forEach(y=>y.classList.toggle('on',y===b))})},
+    extraCheck:()=>{const I=IDIOMS[it.k],ok=sel===it.k;return{got:ok?1:0,max:1,lines:[`<span class="${ok?'g':'r'}">${ok?'✓':'✗'} Idiom: ${I.name}.</span> ${sel&&!ok?`Not ${IDIOMS[sel].name}. `:sel?'':'Pick one. '}The give-away: ${I.clue}. Its shape: ${I.shape}.`]}}});
+}
+function qDrill(dr){
+  const ref=refFrag({nodes:dr.nodes,edges:dr.edges,kw:dr.kw,forbid:dr.forbid});
+  const other=rnd(DRILLS.filter(x=>x!==dr));
+  const chips=shuffle([...new Set([...dr.nodes.map(n=>n[2]),...other.nodes.slice(0,2).map(n=>n[2]),'Repeat'])]);
+  return canvasQuestion({kind:'id',title:'Construct drill',sub:`${esc(dr.src)}. Sketch the fragment: one or two constructs, no more. No START or END needed.`,prompt:`<div class="card prose">${esc(dr.s)}</div>`,ref,chips,W:1100,H:320,
+    onAnswer:el=>{const p=document.createElement('p');p.innerHTML=`<b>Why:</b> ${esc(dr.why)}`;$('.anshost',el).appendChild(p)}});
+}
+/* Task 1: context diagram with one planted defect */
+function qContext(){
+  const which=rnd(['ev','ev','btc']);
+  let C;
+  if(which==='ev')C={nodes:Object.fromEntries(Object.entries(NODES).map(([k,v])=>[k,v])),short:SHORT,arcs:ARCS.map(a=>[a[0],a[1],a[2],a[6]]),extras:EXTRAS,extraBox:[540,410,150,40],sys:'st',
+    boundaryWhy:'If you can change it, it is inside. It is a part of the station, so it belongs in the decomposition, not the context. Delete the box and its arc.',title:'EV charging station (class 15)'};
+  else C={...BTC,sys:'sys',title:'BTC cargo visibility (crash course L1)'};
+  const type=rnd(['dir','bnd','nov']);
+  const arcs=C.arcs.map(a=>({s:a[0],v:a[1],o:a[2],noun:a[3]}));
+  let di=-1,extra=null;
+  if(type!=='bnd')di=Math.floor(Math.random()*arcs.length);else extra=rnd(C.extras);
+  const nodes=Object.entries(C.nodes).map(([id,[n,x,y,w,h]])=>({id,t:id===C.sys?'sys':'ext',n,x,y,w,h}));
+  const edges=arcs.map((a,i)=>({id:'a'+i,a:a.s,b:a.o,l:i===di&&type==='nov'?a.noun:a.v,side:i===di&&type==='dir'?'b':'a'}));
+  const initial={nodes:clone(nodes),edges:clone(edges)};
+  if(extra){initial.nodes.push({id:'x',t:'ext',n:extra[0],x:C.extraBox[0],y:C.extraBox[1],w:C.extraBox[2],h:C.extraBox[3]});initial.edges.push({id:'ax',a:'x',b:C.sys,l:extra[1],side:'a'})}
+  const solution={nodes,edges:arcs.map((a,i)=>({id:'s'+i,a:a.s,b:a.o,l:a.v,side:'a'}))};
+  const sh=C.short;
+  const defectWhy=type==='bnd'?`Boundary: the ${extra[0]} is drawn as an external. ${C.boundaryWhy}`:type==='dir'?`Direction: “${arcs[di].v}” sat beside the ${sh[arcs[di].o]}, so it read “the ${sh[arcs[di].o]} ${arcs[di].v} the ${sh[arcs[di].s]}”. Move the label beside the subject, the ${sh[arcs[di].s]}.`:`No verb: “${arcs[di].noun}” is a noun. It names what flows, not what anybody does. Relabel it with a verb phrase, like “${arcs[di].v}”.`;
+  const ctx={nodes:Object.fromEntries(Object.entries(C.nodes).map(([k,v])=>[k,v[0]])),short:sh,arcs:C.arcs.map(a=>[a[0],a[1],a[2],a[3]]),defect:{type,arc:di},boundaryWhy:C.boundaryWhy,defectWhy,solution};
+  return canvasQuestion({kind:'cx',title:`Context diagram · ${C.title}`,sub:'This context diagram has exactly one defect planted in it: direction, boundary, or no verb. Find it and fix it on the canvas. Nodes are nouns, arcs are verb phrases, no arrowheads, and the label sits beside the subject so each arc reads as a sentence.',
+    prompt:'',ctx,mode:'context',initial,W:920,H:470});
+}
+
+/* ============================== session and screens ============================== */
+const app=$('#app');let S=null,timerId=null;
+const KNAME={l0:'Level 0',l1:'One level down',tb:'Table to diagram',id:'Idiom or construct',cx:'Context diagram'};
+function pick(pool,seen){const p=pool.filter(x=>!seen.has(x));const x=rnd(p.length?p:pool);seen.add(x);return x}
+function makeQs(kinds){
+  const seen=new Set();
+  return kinds.map(k=>{
+    if(k==='l0')return qLevel0(pick(SC,seen));
+    if(k==='l1')return qLevel1(pick(SC,seen));
+    if(k==='tb')return qTable(pick([...TABLES,...PROSE],seen));
+    if(k==='id'){const it=pick([...IB,...DRILLS],seen);return it.k?qIdiom(it):qDrill(it)}
+    if(k==='idonly')return qIdiom(pick(IB,seen));
+    return qContext();
+  });
+}
+function plan(mode,n){
+  if(mode==='mock')return['cx','idonly','idonly','l0'];
+  if(mode!=='mix')return Array(n).fill(mode);
+  const base=['l0','l0','id','id','l1','tb','cx','l0','id','l1','tb','cx','l0','id','tb'];
+  return shuffle(base.slice(0,n));
+}
+function start(mode,n){
+  S={mode,qs:makeQs(plan(mode,n)),i:0,res:[],t0:Date.now()};
+  clearInterval(timerId);
+  if(mode==='mock'){timerId=setInterval(tick,500);tick()}else $('#timer').textContent='';
+  show();
+}
+function tick(){if(!S){clearInterval(timerId);return}const left=600-(Date.now()-S.t0)/1000,t=Math.abs(left);$('#timer').textContent=(left<0?'+':'')+Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');$('#timer').classList.toggle('late',left<0)}
+function show(){
+  const q=S.qs[S.i];
+  app.innerHTML=`<div class="qhead mute"><span>Question ${S.i+1} of ${S.qs.length} · ${KNAME[q.kind==='id'&&q.max===2?'id':q.kind]}</span><span class="sp"></span><button id="chk" class="pri">Check</button><button id="ans">Show answer</button><button id="nxt">${S.i===S.qs.length-1?'Finish':'Next →'}</button></div><div class="bar"><i style="width:${S.i/S.qs.length*100}%"></i></div>`;
+  app.appendChild(q.el);ACTIVE=q.editor;
+  $('#chk').onclick=()=>{q.last=q.check();$('.fbhost',q.el).scrollIntoView({behavior:'smooth',block:'nearest'})};
+  $('#ans').onclick=()=>{if(!q.last)q.last=q.check();q.answer();$('.anshost',q.el).scrollIntoView({behavior:'smooth',block:'start'})};
+  $('#nxt').onclick=()=>{if(!q.last)q.last=q.check();S.res[S.i]=q.last;if(S.i<S.qs.length-1){S.i++;show();scrollTo(0,0)}else summary()};
+}
+function summary(){
+  clearInterval(timerId);
+  const got=S.res.reduce((a,r)=>a+r.got,0),max=S.res.reduce((a,r)=>a+r.max,0);
+  const by={};S.qs.forEach((q,i)=>{const b=by[q.kind]||(by[q.kind]={g:0,m:0});b.g+=S.res[i].got;b.m+=S.res[i].max});
+  app.innerHTML=`<div class="card"><h2>${S.mode==='mock'?'Mock quiz done':'Set done'}</h2><p class="score">${got} / ${max} · ${Math.round(got/max*100)}%</p><p class="mute">${((Date.now()-S.t0)/60000).toFixed(1)} minutes${S.mode==='mock'?'. The real quiz gives 10, and its 1b (3 marks of scenario writing) is not drawn here.':''}</p>
+  <table class="sumtbl">${Object.entries(by).map(([k,b])=>`<tr><td>${KNAME[k]}</td><td>${b.g} / ${b.m}</td><td>${b.g===b.m?'clean':b.g/b.m>=.6?'nearly':'drill this'}</td></tr>`).join('')}</table>
+  <div class="row" style="margin-top:12px"><button class="pri" id="again">Same mode again</button><button id="home2">Home</button></div></div>`;
+  const m=S.mode,n=S.qs.length;$('#again').onclick=()=>start(m,n);$('#home2').onclick=home;
+}
+function home(){
+  clearInterval(timerId);$('#timer').textContent='';S=null;ACTIVE=null;
+  const nL1=SC.length*2,nId=IB.length+DRILLS.length;
+  app.innerHTML=`<div class="card"><h2>Draw it yourself</h2><p class="sub">Every question is a blank canvas. Drag shapes in from the bar at the bottom, connect them, name them, then press Check. The grader compares your drawing with a model answer: shapes, wiring, exit labels, I/Os and stream labels. Positions never matter.</p>
+  <div class="row" style="margin-bottom:12px"><span class="mute">Questions per set</span><select id="n">${[3,5,8,10,15].map(x=>`<option${x===5?' selected':''}>${x}</option>`).join('')}</select></div>
+  <div class="grid">
+   <button class="mode" data-m="l0"><b>Level 0 from two tables</b><span>Task 3 · ${SC.length} pairs. Shared rows once, LOOP or check, the OR, two composites.</span></button>
+   <button class="mode" data-m="l1"><b>One level down</b><span>C5 · ${nL1} composites. Open one composite into its own diagram.</span></button>
+   <button class="mode" data-m="tb"><b>Table to diagram</b><span>Step 2a · ${TABLES.length+PROSE.length} scenarios, “while” rows, I/Os, the trailer LOOP.</span></button>
+   <button class="mode" data-m="id"><b>Idioms and construct drills</b><span>Task 2 · ${nId} one-line behaviours. Draw the fragment, name the idiom.</span></button>
+   <button class="mode" data-m="cx"><b>Fix a context diagram</b><span>Task 1a · EV station and BTC cargo diagrams, one planted defect each time.</span></button>
+   <button class="mode" data-m="mix"><b>Mixed set</b><span>All five kinds.</span></button>
+   <button class="mode" data-m="mock"><b>Mock quiz · 10 min</b><span>Task 1a, two idioms, one level 0, timer on. Same layout as the real quiz minus the written 1b.</span></button>
+  </div></div>
+  <div class="card cheat"><details><summary>How to draw on the canvas</summary><ul>
+   <li><b>Add a shape:</b> drag it from the bar at the bottom onto the canvas, or click it to drop it in view. Named shapes open a text box: type, then Enter.</li>
+   <li><b>Connect:</b> drag from the orange dot on a shape’s right edge to another shape, or hold Shift and drag from the shape. Arrows into or out of an I/O are drawn dashed automatically.</li>
+   <li><b>Label exits:</b> arrows out of an OR get yes then no, out of a LOOP Continue then Exit. Click an arrow to change it, reverse it or delete it.</li>
+   <li><b>Stream labels:</b> drop a Stream label, name it with the column heading, and draw START → label → first block.</li>
+   <li><b>Edit:</b> double-click a shape to rename it. Delete key removes the selection. Ctrl+Z undoes.</li>
+   <li><b>Hint chips:</b> tick it to get the names as chips (with decoys). Drag one onto a shape.</li>
+  </ul></details>
+  <details><summary>Notation cheat sheet</summary>
+   <h4>Class 15 · context diagram</h4><ul><li>Nodes are nouns, arcs are verb phrases, no arrowheads. The label sits beside the subject: tail, verb phrase, head.</li><li>Three defects: direction (move the label), boundary (a part of the system or of an answer drawn outside, delete it), no verb (relabel with a verb phrase).</li></ul>
+   <h4>Class 16 · constructs and idioms</h4><ul><li>LOOP and OR point left. SYNC points right: arrows in on its flat side, one out at its point.</li><li>Parallel: branches run and converge, nobody is cancelled. SYNC: the first branch to finish wins.</li><li>Bounded retry: a count. Timeout: a time limit on something awaited. Degraded mode: a reduced path that carries on. Hand-off: one asset’s action triggers another’s.</li><li>An I/O never sits in the flow. Every performing asset gets its own labelled stream. The LOOP block asks the exit question.</li></ul>
+   <h4>Class 18 · tables to diagrams</h4><ul><li>Step 2a: i walk the System column, ii walk each other column as its own stream, iii join streams with I/Os where an entry names another asset, iv label the streams.</li><li>C1 shared rows once. C2 repeated rows become a LOOP body. C3 the first difference becomes an OR. C4 level 0 with one composite per OR exit. C5 each remainder goes one level down.</li><li>Block names are commands. Anything after a colon is the outcome, not the action.</li></ul>
+  </details></div>`;
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>start(b.dataset.m,+$('#n').value));
+}
+$('#homeBtn').onclick=home;
+home();
+
+</script>
+</body>
+</html>

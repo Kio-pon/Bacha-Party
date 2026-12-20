@@ -1,0 +1,239 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The BTC cargo-visibility problem</title>
+<style>
+ :root{--paper:#FFF9F0;--ink:#191A3D;--mut:#6B6F92;--vio:#5B4AE8;--ora:#FF6B35;--grn:#00B389}
+ *{box-sizing:border-box;margin:0;padding:0}
+ html,body{height:100%;background:#E9E5EE;color:var(--ink);
+   font-family:"Segoe UI","Trebuchet MS",Verdana,sans-serif;overflow:hidden}
+ .stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+   padding:14px 14px 60px}
+ .slide{display:none;width:100%;max-width:1500px;aspect-ratio:16/9;background:var(--paper);
+   border-radius:14px;overflow:hidden;box-shadow:0 14px 40px rgba(25,26,61,.22);
+   padding:3.2% 4%;flex-direction:column}
+ .slide.on{display:flex;animation:f .22s ease}
+ @keyframes f{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+ .hd{margin-bottom:1.6vh}
+ .eyebrow{font-size:.95vw;font-weight:700;letter-spacing:.22em;text-transform:uppercase}
+ h2{font-size:2.5vw;line-height:1.08;margin-top:.5vh}
+ .body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:1.6vh}
+ .body.two{flex-direction:row;align-items:center;gap:3%}
+ .col{flex:1;min-width:0}
+ .col.mid{flex:1.35}
+ .col.art{display:flex;align-items:center;justify-content:center;height:100%}
+ .col.art svg{max-height:46vh;width:100%;height:auto}
+ .col.art.sm svg{max-height:30vh}
+ .wide{display:flex;justify-content:center}
+ .wide svg{width:74%;height:auto;max-height:34vh}
+ .lead{font-size:1.42vw;line-height:1.5;max-width:52em}
+ .lead.strong{font-weight:700}
+ .note{font-size:1.12vw;color:var(--mut);line-height:1.5;max-width:52em}
+ .note.c{text-align:center;margin:0 auto}
+ .bignum{font-size:5.2vw;font-weight:700;line-height:1;color:var(--ora)}
+ .bigsub{font-size:1.5vw;margin:1vh 0 2vh;line-height:1.35}
+ ul.reasons{list-style:none;display:flex;flex-direction:column;gap:1.5vh}
+ ul.reasons.tight{gap:1.1vh}
+ ul.reasons li{font-size:1.3vw;line-height:1.45;padding-left:1.1vw;border-left:3px solid var(--ora)}
+ ul.reasons li b{display:block}
+ .cards3,.cards2,.cards4{display:grid;gap:1.4%}
+ .cards3{grid-template-columns:repeat(3,1fr)}
+ .cards2{grid-template-columns:repeat(2,1fr)}
+ .cards4{grid-template-columns:repeat(4,1fr)}
+ .card{background:#fff;border:2px solid #E4DCCB;border-radius:12px;padding:1.4vh 1.1vw;
+   display:flex;flex-direction:column;gap:.5vh}
+ .card b{font-size:1.16vw}
+ .card span{font-size:1.02vw;color:var(--mut);line-height:1.4}
+ .card.v{border-color:var(--vio)}
+ .card.o{border-color:var(--ora)}
+ .card.g{border-color:#C9CCE0;background:#F6F6FA}
+ .card .ic{height:11vh;display:flex;align-items:center;justify-content:center}
+ .card .ic svg{max-height:11vh;width:auto}
+ .cards4.muted .card b{font-size:1.1vw}
+ .quotewrap{align-items:center;text-align:center}
+ blockquote{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-size:2.1vw;line-height:1.35;
+   font-style:italic;max-width:24em}
+ .attrib{font-size:1.1vw;color:var(--mut);margin-top:1.4vh}
+ .cast{display:grid;grid-template-columns:repeat(6,1fr);gap:1.2%;align-items:start}
+ .cast figure{display:flex;flex-direction:column;align-items:center;gap:.8vh}
+ .cast .fig{height:27vh;width:100%}
+ .cast .fig svg{width:100%;height:100%;display:block}
+ .envrow .col.art svg{max-height:33vh}
+ .envrow .cards2{grid-template-columns:1fr;gap:1.5vh}
+ .cast figcaption{font-size:.98vw;color:var(--mut);text-align:center;line-height:1.3}
+ .askwrap{align-items:center;justify-content:center}
+ .ask{background:var(--grn);color:#fff;border-radius:16px;padding:3.4vh 3vw;font-size:2.2vw;
+   font-weight:700;line-height:1.35;text-align:center}
+ .roadnote{margin-bottom:.6vh}
+ ol.road{list-style:none;display:flex;flex-direction:column;gap:1.35vh}
+ ol.road li{display:flex;align-items:center;gap:.9vw;font-size:1.3vw;line-height:1.35}
+ ol.road li b{flex:0 0 auto}
+ ol.road li span{flex:0 0 auto;width:2.1vw;height:2.1vw;border-radius:50%;background:var(--ora);
+   color:#fff;font-weight:700;font-size:.95vw;display:flex;align-items:center;justify-content:center}
+ .div{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;
+   justify-content:center;text-align:center;padding:0 8%}
+ .div .dnum{font-size:.95vw;letter-spacing:.4em;font-weight:700;opacity:.8;margin-bottom:1.1vw}
+ .div h1{font-size:3.6vw;margin:0 0 1vw;line-height:1.05}
+ .div p{font-size:1.35vw;margin:0;opacity:.9;max-width:34em}
+ .t4{background:var(--ink);color:#fff}
+ .bar{position:fixed;left:0;right:0;bottom:0;height:52px;display:flex;align-items:center;
+   gap:14px;padding:0 16px;background:rgba(233,229,238,.95);backdrop-filter:blur(6px);
+   border-top:1px solid #D3CDDC}
+ button{font:inherit;font-weight:700;cursor:pointer;border:1px solid #C6BFD2;background:#fff;
+   color:var(--ink);border-radius:9px;padding:6px 12px}
+ button:hover{background:#F4F1F8}
+ .prog{flex:1;height:7px;background:#D3CDDC;border-radius:4px;overflow:hidden}
+ .prog i{display:block;height:100%;background:var(--ink);width:0}
+ .cnt{font-size:13px;color:var(--mut);min-width:70px;text-align:right;
+   font-variant-numeric:tabular-nums}
+ .hint{font-size:12px;color:var(--mut)}
+ @media print{html,body{overflow:visible;background:#fff}.bar{display:none}
+  .stage{position:static;padding:0}.slide{display:flex!important;page-break-after:always;
+  box-shadow:none;border-radius:0;max-width:none}}
+</style></head><body>
+<div class="stage"><section class="slide" data-i="0"><div class="div t4"><div class="dnum">CLASS 3 &middot; THE CRASH COURSE STARTS HERE</div><h1>A real project, a real truck</h1><p>Across the next seven lectures, everything you build will be for one company with one problem. This is that problem.</p></div></section><section class="slide" data-i="1"><div class="hd"><div class="eyebrow" style="color:#FF6B35">the situation</div><h2>Somebody is supposed to know where all of it is</h2></div><div class="body two">
+      <div class="col mid">
+        <div class="bignum">15.8 billion</div>
+        <div class="bigsub">tons of freight moved through the United States in a single year</div>
+        <p class="note">And for every load, someone has to be able to say what shipped,
+        when it moved, and whether it arrived.</p>
+      </div>
+      <div class="col art"><svg class="" viewBox="0 0 80 90" preserveAspectRatio="xMidYMid meet"><rect x="10" y="8" width="60" height="76" rx="5" fill="#FFFFFF" stroke="#2B2F52" stroke-width="3"/><rect x="28" y="2" width="24" height="12" rx="3" fill="#8A90B8" stroke="#2B2F52" stroke-width="2.4"/><rect x="20" y="26" width="40" height="5" rx="2.5" fill="#E7E9F4"/><rect x="20" y="39" width="40" height="5" rx="2.5" fill="#E7E9F4"/><rect x="20" y="52" width="40" height="5" rx="2.5" fill="#E7E9F4"/><rect x="20" y="65" width="24" height="5" rx="2.5" fill="#E7E9F4"/></svg></div>
+    </div></section><section class="slide" data-i="2"><div class="hd"><div class="eyebrow" style="color:#FF6B35">the company</div><h2>BTC Solutions sells the ability to find your truck</h2></div><div class="body">
+      <div class="wide"><svg class="" viewBox="0 0 210 105" preserveAspectRatio="xMidYMid meet"><rect x="0" y="14" width="126" height="52" rx="4" fill="#FFFFFF" stroke="#2B2F52" stroke-width="3"/><rect x="8" y="40" width="26" height="22" rx="2" fill="#F0D9A8" stroke="#2B2F52" stroke-width="2"/><rect x="38" y="34" width="30" height="28" rx="2" fill="#F0D9A8" stroke="#2B2F52" stroke-width="2"/><rect x="72" y="42" width="24" height="20" rx="2" fill="#F0D9A8" stroke="#2B2F52" stroke-width="2"/><rect x="100" y="36" width="20" height="26" rx="2" fill="#F0D9A8" stroke="#2B2F52" stroke-width="2"/><path d="M132,66 L132,30 L158,30 L172,46 L186,46 L186,66 Z" fill="#FFFFFF" stroke="#2B2F52" stroke-width="3" stroke-linejoin="round"/><rect x="139" y="34" width="17" height="13" rx="2" fill="#E7E9F4" stroke="#2B2F52" stroke-width="2"/><rect x="126" y="58" width="10" height="8" fill="#2B2F52"/><circle cx="26" cy="70" r="11" fill="#3A3E5E"/><circle cx="26" cy="70" r="4.5" fill="#C6CBE4"/><circle cx="52" cy="70" r="11" fill="#3A3E5E"/><circle cx="52" cy="70" r="4.5" fill="#C6CBE4"/><circle cx="160" cy="70" r="11" fill="#3A3E5E"/><circle cx="160" cy="70" r="4.5" fill="#C6CBE4"/><path d="M0,82 H200" stroke="#2B2F52" stroke-width="3" stroke-linecap="round"/><g transform="translate(150,-8) scale(0.42)"><path d="M40,4 C22,4 8,18 8,36 C8,58 40,94 40,94 C40,94 72,58 72,36 C72,18 58,4 40,4 Z" fill="#FF6B35" stroke="#2B2F52" stroke-width="3"/><circle cx="40" cy="35" r="13" fill="#FFFFFF"/></g></svg></div>
+      <div class="cards3">
+        <div class="card v"><b>Where they are</b><span>Erie, Pennsylvania. They build tracking
+          systems for logistics companies.</span></div>
+        <div class="card v"><b>What they sell today</b><span>A unit in the cab that reports the
+          vehicle's position and some sensor data.</span></div>
+        <div class="card v"><b>Who buys it</b><span>Companies moving other people's goods, who
+          have to answer for them.</span></div>
+      </div></div></section><section class="slide" data-i="3"><div class="hd"><div class="eyebrow" style="color:#FF6B35">the gap</div><h2>What they cannot tell you is what is inside</h2></div><div class="body">
+      <div class="wide"><svg class="" viewBox="0 0 210 105" preserveAspectRatio="xMidYMid meet"><rect x="0" y="14" width="126" height="52" rx="4" fill="#FFFFFF" stroke="#2B2F52" stroke-width="3"/><text x="63" y="52" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="42" font-weight="700" fill="#8A90B8">?</text><path d="M132,66 L132,30 L158,30 L172,46 L186,46 L186,66 Z" fill="#FFFFFF" stroke="#2B2F52" stroke-width="3" stroke-linejoin="round"/><rect x="139" y="34" width="17" height="13" rx="2" fill="#E7E9F4" stroke="#2B2F52" stroke-width="2"/><rect x="126" y="58" width="10" height="8" fill="#2B2F52"/><circle cx="26" cy="70" r="11" fill="#3A3E5E"/><circle cx="26" cy="70" r="4.5" fill="#C6CBE4"/><circle cx="52" cy="70" r="11" fill="#3A3E5E"/><circle cx="52" cy="70" r="4.5" fill="#C6CBE4"/><circle cx="160" cy="70" r="11" fill="#3A3E5E"/><circle cx="160" cy="70" r="4.5" fill="#C6CBE4"/><path d="M0,82 H200" stroke="#2B2F52" stroke-width="3" stroke-linecap="round"/></svg></div>
+      <p class="lead">Their systems follow the vehicle. Not the cargo. Nobody can say which
+      items are on board right now, or when and where each one was loaded or taken off.</p>
+    </div></section><section class="slide" data-i="4"><div class="hd"><div class="eyebrow" style="color:#FF6B35">raw evidence</div><h2>This is what a source document sounds like</h2></div><div class="body quotewrap">
+      <blockquote>&ldquo;Since logistics is becoming more and more an integral part of the
+      manufacturing cycle, it is vital to know where the truck or trailer currently is, and
+      with it obviously all the goods on or in the truck.&rdquo;</blockquote>
+      <div class="attrib">Walther Bernard, Managing Director, BTC Solutions</div>
+      <p class="note">Not a requirement. Not a specification. Just something a person said,
+      written down, with their name on it. Everything you build over the next seven lectures
+      has to trace back to sentences like this one.</p>
+    </div></section><section class="slide" data-i="5"><div class="hd"><div class="eyebrow" style="color:#FF6B35">the obvious answer</div><h2>Barcodes already exist. They are not enough.</h2></div><div class="body two">
+      <div class="col art sm"><svg class="" viewBox="0 0 100 78" preserveAspectRatio="xMidYMid meet"><rect x="6" y="10" width="4" height="54" fill="#191A3D"/><rect x="15" y="10" width="2" height="54" fill="#191A3D"/><rect x="24" y="10" width="6" height="54" fill="#191A3D"/><rect x="33" y="10" width="2" height="54" fill="#191A3D"/><rect x="42" y="10" width="3" height="54" fill="#191A3D"/><rect x="51" y="10" width="7" height="54" fill="#191A3D"/><rect x="60" y="10" width="2" height="54" fill="#191A3D"/><rect x="69" y="10" width="4" height="54" fill="#191A3D"/><rect x="78" y="10" width="2" height="54" fill="#191A3D"/><rect x="87" y="10" width="6" height="54" fill="#191A3D"/><rect x="2" y="4" width="94" height="66" rx="4" fill="none" stroke="#8A90B8" stroke-width="2.4"/><path d="M6,72 L92,2" stroke="#D64541" stroke-width="7" stroke-linecap="round"/></svg></div>
+      <div class="col mid">
+        <ul class="reasons">
+          <li><b>Someone has to scan.</b> Every item, every time it moves.</li>
+          <li><b>And scan again.</b> Real-time tracking means re-reading the same item
+            over and over along the route.</li>
+          <li><b>The record is only as good as the person.</b> If the driver is busy, tired
+            or in a hurry, the data is wrong and nobody knows it is wrong.</li>
+        </ul>
+      </div></div></section><section class="slide" data-i="6"><div class="hd"><div class="eyebrow" style="color:#FF6B35">where it has to work</div><h2>Not a laboratory</h2></div><div class="body two envrow">
+      <div class="col art"><svg class="" viewBox="0 0 190 122" preserveAspectRatio="xMidYMid meet"><rect x="24" y="10" width="120" height="86" rx="4" fill="#FFFFFF" stroke="#2B2F52" stroke-width="3"/><rect x="34" y="20" width="100" height="66" rx="2" fill="#F7F8FD" stroke="#8A90B8" stroke-width="2"/><rect x="42" y="56" width="26" height="28" rx="2" fill="#F0D9A8" stroke="#2B2F52" stroke-width="2"/><path d="M42,66 h26" stroke="#2B2F52" stroke-width="1.6"/><rect x="72" y="48" width="26" height="28" rx="2" fill="#F0D9A8" stroke="#2B2F52" stroke-width="2"/><path d="M72,58 h26" stroke="#2B2F52" stroke-width="1.6"/><rect x="102" y="58" width="26" height="28" rx="2" fill="#F0D9A8" stroke="#2B2F52" stroke-width="2"/><path d="M102,68 h26" stroke="#2B2F52" stroke-width="1.6"/><path d="M24,10 L4,2 L4,104 L24,96 Z" fill="#FFFFFF" stroke="#2B2F52" stroke-width="3" stroke-linejoin="round"/><path d="M144,10 L164,2 L164,104 L144,96 Z" fill="#FFFFFF" stroke="#2B2F52" stroke-width="3" stroke-linejoin="round"/><path d="M0,110 H186" stroke="#2B2F52" stroke-width="3" stroke-linecap="round"/></svg></div>
+      <div class="col">
+        <div class="cards2">
+          <div class="card o"><b>53 feet long</b><span>101 inches wide, 110 high. A tag at the
+            far end is a long way from anything at the door.</span></div>
+          <div class="card o"><b>Forklifts</b><span>Pallets move fast, in and out, sometimes
+            two at a time, driven by someone who will not stop to help you.</span></div>
+          <div class="card o"><b>One way in</b><span>Everything enters and leaves through the
+            same opening at the back, often with a person walking through it too.</span></div>
+        </div>
+      </div></div></section><section class="slide" data-i="7"><div class="hd"><div class="eyebrow" style="color:#FF6B35">and all of this is also true</div><h2>The conditions you do not get to choose</h2></div><div class="body">
+      <div class="cards4">
+        <div class="card o"><div class="ic"><svg class="" viewBox="0 0 100 92" preserveAspectRatio="xMidYMid meet"><rect x="2" y="30" width="40" height="34" rx="4" fill="#FFFFFF" stroke="#2B2F52" stroke-width="3"/><path d="M58,30 L58,64 L78,64 L88,50 L96,50 L96,64" fill="none" stroke="#2B2F52" stroke-width="3" stroke-linejoin="round"/><path d="M46,40 L54,54 M54,40 L46,54" stroke="#D64541" stroke-width="5" stroke-linecap="round"/></svg></div>
+          <b>The trailer is often alone</b><span>It spends much of its life detached from the
+          cab, sitting at a dock.</span></div>
+        <div class="card o"><div class="ic"><svg class="" viewBox="0 0 80 72" preserveAspectRatio="xMidYMid meet"><rect x="6" y="50" width="13" height="12" rx="2.5" fill="#00B389"/><rect x="24" y="36" width="13" height="26" rx="2.5" fill="#D8DAEC"/><rect x="42" y="22" width="13" height="40" rx="2.5" fill="#D8DAEC"/><rect x="60" y="8" width="13" height="54" rx="2.5" fill="#D8DAEC"/><path d="M8,10 L74,60 M74,10 L8,60" stroke="#D64541" stroke-width="7" stroke-linecap="round"/></svg></div>
+          <b>Coverage is not promised</b><span>Cellular signal comes and goes along a route.</span></div>
+        <div class="card o"><div class="ic"><svg class="" viewBox="0 0 100 92" preserveAspectRatio="xMidYMid meet"><rect x="16" y="34" width="68" height="34" rx="5" fill="#FFFFFF" stroke="#2B2F52" stroke-width="3"/><path d="M6,33 l8,0" stroke="#FF6B35" stroke-width="3.4" stroke-linecap="round"/><path d="M6,45 l8,0" stroke="#FF6B35" stroke-width="3.4" stroke-linecap="round"/><path d="M6,57 l8,0" stroke="#FF6B35" stroke-width="3.4" stroke-linecap="round"/><path d="M90,33 l-8,0" stroke="#FF6B35" stroke-width="3.4" stroke-linecap="round"/><path d="M90,45 l-8,0" stroke="#FF6B35" stroke-width="3.4" stroke-linecap="round"/><path d="M90,57 l-8,0" stroke="#FF6B35" stroke-width="3.4" stroke-linecap="round"/><path d="M28,52 l10,-10 l10,10 l10,-10 l10,10" fill="none" stroke="#FF6B35" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <b>Everything shakes</b><span>A loaded forklift driving onto a trailer moves the whole
+          structure.</span></div>
+        <div class="card o"><div class="ic"><svg class="" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><rect x="44" y="40" width="10" height="52" rx="3" fill="#C6CBE4" stroke="#2B2F52" stroke-width="2.4"/><path d="M33,44 A16,16 0 0 1 65,44" fill="none" stroke="#FF6B35" stroke-width="3.4" opacity="1.00" stroke-linecap="round"/><path d="M22,44 A27,27 0 0 1 76,44" fill="none" stroke="#FF6B35" stroke-width="3.4" opacity="0.76" stroke-linecap="round"/><path d="M11,44 A38,38 0 0 1 87,44" fill="none" stroke="#FF6B35" stroke-width="3.4" opacity="0.52" stroke-linecap="round"/></svg></div>
+          <b>Radio is regulated</b><span>You may not transmit at whatever power you like.</span></div>
+      </div></div></section><section class="slide" data-i="8"><div class="hd"><div class="eyebrow" style="color:#FF6B35">who has a stake in this</div><h2>More people than you would think</h2></div><div class="body">
+      <div class="cast">
+        <figure><div class="fig"><svg class="" viewBox="0 0 70 100" preserveAspectRatio="xMidYMid meet"><path d="M6,98 Q6,70 35,70 Q64,70 64,98 Z" fill="#6B5BD6" stroke="#2B2F52" stroke-width="2.6"/><rect x="29" y="54" width="12" height="16" rx="4" fill="#E9BE93" stroke="#2B2F52" stroke-width="2"/><circle cx="35" cy="38" r="19" fill="#E9BE93" stroke="#2B2F52" stroke-width="2.6"/><path d="M35,70 l-5,16 l5,6 l5,-6 z" fill="#FFFFFF" stroke="#2B2F52" stroke-width="2"/><circle cx="28" cy="38" r="2.6" fill="#2B2F52"/><circle cx="42" cy="38" r="2.6" fill="#2B2F52"/></svg></div><figcaption>the company that
+          wants the system</figcaption></figure>
+        <figure><div class="fig"><svg class="" viewBox="0 0 70 100" preserveAspectRatio="xMidYMid meet"><path d="M6,98 Q6,70 35,70 Q64,70 64,98 Z" fill="#4A7C9B" stroke="#2B2F52" stroke-width="2.6"/><rect x="29" y="54" width="12" height="16" rx="4" fill="#E9BE93" stroke="#2B2F52" stroke-width="2"/><circle cx="35" cy="38" r="19" fill="#E9BE93" stroke="#2B2F52" stroke-width="2.6"/><path d="M17,28 Q35,12 53,28 Z" fill="#33465E" stroke="#2B2F52" stroke-width="2.4"/><path d="M17,28 h44" stroke="#2B2F52" stroke-width="2.4" stroke-linecap="round"/><circle cx="28" cy="38" r="2.6" fill="#2B2F52"/><circle cx="42" cy="38" r="2.6" fill="#2B2F52"/></svg></div><figcaption>the driver</figcaption></figure>
+        <figure><div class="fig"><svg class="" viewBox="0 0 70 100" preserveAspectRatio="xMidYMid meet"><path d="M6,98 Q6,70 35,70 Q64,70 64,98 Z" fill="#F2A93B" stroke="#2B2F52" stroke-width="2.6"/><rect x="29" y="54" width="12" height="16" rx="4" fill="#E9BE93" stroke="#2B2F52" stroke-width="2"/><circle cx="35" cy="38" r="19" fill="#E9BE93" stroke="#2B2F52" stroke-width="2.6"/><path d="M14,30 Q35,8 56,30 Z" fill="#F2A93B" stroke="#2B2F52" stroke-width="2.6"/><path d="M10,30 h50" stroke="#2B2F52" stroke-width="2.6" stroke-linecap="round"/><circle cx="28" cy="38" r="2.6" fill="#2B2F52"/><circle cx="42" cy="38" r="2.6" fill="#2B2F52"/></svg></div><figcaption>whoever loads the
+          truck</figcaption></figure>
+        <figure><div class="fig"><svg class="" viewBox="0 0 104 100" preserveAspectRatio="xMidYMid meet"><path d="M6,44 L52,10 L98,44 L98,92 L6,92 Z" fill="#FFFFFF" stroke="#2B2F52" stroke-width="3" stroke-linejoin="round"/><rect x="34" y="56" width="36" height="36" fill="#E7E9F4" stroke="#2B2F52" stroke-width="2.4"/><path d="M34,74 h36" stroke="#2B2F52" stroke-width="2"/></svg></div><figcaption>the warehouse and the
+          receiving plant</figcaption></figure>
+        <figure><div class="fig"><svg class="" viewBox="0 0 70 100" preserveAspectRatio="xMidYMid meet"><path d="M6,98 Q6,70 35,70 Q64,70 64,98 Z" fill="#2E9E7B" stroke="#2B2F52" stroke-width="2.6"/><rect x="29" y="54" width="12" height="16" rx="4" fill="#E9BE93" stroke="#2B2F52" stroke-width="2"/><circle cx="35" cy="38" r="19" fill="#E9BE93" stroke="#2B2F52" stroke-width="2.6"/><circle cx="28" cy="38" r="2.6" fill="#2B2F52"/><circle cx="42" cy="38" r="2.6" fill="#2B2F52"/></svg></div><figcaption>the suppliers of the
+          parts</figcaption></figure>
+        <figure><div class="fig"><svg class="" viewBox="0 0 70 100" preserveAspectRatio="xMidYMid meet"><path d="M6,98 Q6,70 35,70 Q64,70 64,98 Z" fill="#7E8598" stroke="#2B2F52" stroke-width="2.6"/><rect x="29" y="54" width="12" height="16" rx="4" fill="#E9BE93" stroke="#2B2F52" stroke-width="2"/><circle cx="35" cy="38" r="19" fill="#E9BE93" stroke="#2B2F52" stroke-width="2.6"/><rect x="22" y="20" width="26" height="8" rx="2" fill="#FFFFFF" stroke="#2B2F52" stroke-width="2"/><circle cx="28" cy="38" r="2.6" fill="#2B2F52"/><circle cx="42" cy="38" r="2.6" fill="#2B2F52"/></svg></div><figcaption>the regulator</figcaption></figure>
+      </div>
+      <p class="note c">Nobody has written this list down properly yet. That is your first
+      job in the next lecture.</p></div></section><section class="slide" data-i="9"><div class="hd"><div class="eyebrow" style="color:#FF6B35">the boundaries they set</div><h2>What the answer is allowed to cost</h2></div><div class="body two">
+      <div class="col art sm"><svg class="" viewBox="0 0 100 92" preserveAspectRatio="xMidYMid meet"><rect x="4" y="18" width="92" height="54" rx="6" fill="#E4F7EE" stroke="#00B389" stroke-width="3"/><text x="50" y="53" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="24" font-weight="700" fill="#0B6B4F">$2000</text></svg></div>
+      <div class="col mid">
+        <ul class="reasons tight">
+          <li><b>Under $2,000</b> for the whole thing.</li>
+          <li><b>Reproducible.</b> BTC has to be able to build more of them without you.</li>
+          <li><b>Reliable enough for daily commercial use</b>, not a demonstration.</li>
+          <li><b>It has to live with what already exists</b> &mdash; the truck's electrical
+            system, the servers BTC already runs.</li>
+        </ul>
+      </div></div></section><section class="slide" data-i="10"><div class="hd"><div class="eyebrow" style="color:#5B4AE8">what you are not getting</div><h2>Not yet</h2></div><div class="body">
+      <p class="lead">A team did solve this. There is a report. It contains their stakeholder
+      list, their requirements, their diagrams, the options they weighed, the parts they bought
+      and what happened when they drove it.</p>
+      <div class="cards4 muted">
+        <div class="card g"><b>The requirements</b><span>Crash course &middot; 2</span></div>
+        <div class="card g"><b>The behaviour</b><span>Crash course &middot; 3</span></div>
+        <div class="card g"><b>The options they weighed</b><span>Crash course &middot; 4</span></div>
+        <div class="card g"><b>The parts they chose</b><span>Crash course &middot; 6</span></div>
+      </div>
+      <p class="note c">You will meet it one piece at a time, and always after you have tried
+      the same piece yourself.</p></div></section><section class="slide" data-i="11"><div class="hd"><div class="eyebrow" style="color:#FF6B35">one thing worth knowing now</div><h2>It was built, and it was driven</h2></div><div class="body two">
+      <div class="col art"><svg class="" viewBox="0 0 120 102" preserveAspectRatio="xMidYMid meet"><path d="M18,74 L18,40 L54,40 L60,22 L78,22 L78,74 Z" fill="#FFD166" stroke="#2B2F52" stroke-width="3" stroke-linejoin="round"/><rect x="84" y="6" width="7" height="68" fill="#C6CBE4" stroke="#2B2F52" stroke-width="2.4"/><path d="M84,58 h22" stroke="#2B2F52" stroke-width="4" stroke-linecap="round"/><rect x="88" y="30" width="24" height="26" rx="2" fill="#F0D9A8" stroke="#2B2F52" stroke-width="2.4"/><circle cx="30" cy="80" r="10" fill="#3A3E5E"/><circle cx="30" cy="80" r="4" fill="#C6CBE4"/><circle cx="66" cy="80" r="10" fill="#3A3E5E"/><circle cx="66" cy="80" r="4" fill="#C6CBE4"/></svg></div>
+      <div class="col mid">
+        <p class="lead">The system was bolted into a real trailer and run between a warehouse
+        and a customer's plant, with real pallets and a real forklift.</p>
+        <p class="lead strong">Every part had passed its own test in the laboratory. The first
+        run on the road did not go the way the team expected.</p>
+        <p class="note">Why that happened, and what they changed, is the last thing you will
+        look at in this course.</p>
+      </div></div></section><section class="slide" data-i="12"><div class="hd"><div class="eyebrow" style="color:#00B389">your turn</div><h2>Sixty seconds, with the person next to you</h2></div><div class="body askwrap">
+      <div class="ask">Name three things you would need to find out<br>before you could
+        design anything for BTC.</div>
+      <p class="note c">Not three features. Three things you do not yet know.</p>
+    </div></section><section class="slide" data-i="13"><div class="hd"><div class="eyebrow" style="color:#FF6B35">the road ahead</div><h2>Seven lectures, one problem</h2></div><div class="body">
+      <p class="note roadnote">The seven crash-course lectures, each built on this one case.</p>
+      <ol class="road">
+        <li><span>1</span><b>Stakeholders, context and needs</b> &mdash; who cares, and where
+          does the system stop</li>
+        <li><span>2</span><b>Requirements</b> &mdash; writing them so they can be checked</li>
+        <li><span>3</span><b>Scenarios and behaviour</b> &mdash; what happens, in order</li>
+        <li><span>4</span><b>Options and trade studies</b> &mdash; choosing, and being able to
+          say why</li>
+        <li><span>5</span><b>Decomposition</b> &mdash; parts, and which part does what</li>
+        <li><span>6</span><b>Numbers and parts</b> &mdash; from a function to something you can
+          buy</li>
+        <li><span>7</span><b>Verification and validation</b> &mdash; built right, and the right
+          thing</li>
+      </ol></div></section></div>
+<div class="bar">
+  <button id="prev">&larr;</button><button id="next">&rarr;</button>
+  <div class="prog"><i id="pbar"></i></div>
+  <span class="cnt" id="cnt"></span>
+  <span class="hint">&larr; &rarr; or click to move</span>
+</div>
+<script>
+var sl=[].slice.call(document.querySelectorAll('.slide')), i=0;
+function go(n){ i=Math.max(0,Math.min(sl.length-1,n));
+  sl.forEach(function(s,k){s.classList.toggle('on',k===i)});
+  document.getElementById('cnt').textContent=(i+1)+' / '+sl.length;
+  document.getElementById('pbar').style.width=((i+1)/sl.length*100)+'%'; }
+document.getElementById('prev').onclick=function(){go(i-1)};
+document.getElementById('next').onclick=function(){go(i+1)};
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(i+1)}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(i-1)}
+  if(e.key==='Home')go(0); if(e.key==='End')go(sl.length-1);});
+document.querySelector('.stage').addEventListener('click',function(e){
+  if(e.target.closest('button'))return; go(i+1);});
+go(0);
+</script></body></html>
