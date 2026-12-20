@@ -1,0 +1,217 @@
+  Name
+Sheet A · Decompose EV-4  SHEET A · FRONT
+Exercise A · the cards
+
+
+  Exercise A · 10 minutes · in pairs. These 30 cards come from EV-4’s documents. Shaded cards are functions; the rest
+  are parts. Put every card in one box on the back, or in the box for things outside the car, on purpose. Work in
+  numbers; no need to copy the words.
+  Start a new box whenever a card has no affinity for an existing one. Then name each box by what it does.
+
+
+  672 cells: 84 modules in 4
+  FUNCTION  Management system: master
+  1  Store electrical energy for driving  2  segments, with housings and  3  board and four slave boards
+  container
+
+  FUNCTION
+  AIRs, pre-charge resistor and
+  4  service disconnect
+  5  Insulation monitor (Bender IR155)  6  Convert electrical energy into
+  torque at the wheels
+
+  Motor controller (Cascadia
+  7  PM100DX) and current sensor
+  8  Motor (Emrax 208)  9  Chain, sprockets and differential
+
+
+  FUNCTION
+  10 Radiator, pump and coolant hoses  11 Remove heat from the motor and  12 Pedal  position sensors (three
+  linear potentiometers)
+  the motor controller
+
+  Brake system plausibility device  Shutdown buttons: left, right and
+  13 Brake pressure sensor  14 (BSPD) board  15 on the dashboard
+
+  FUNCTION
+  Inertia switch and brake over-  Tractive system active light (TSAL),
+  16 travel switch  17 Open the shutdown circuit when  18 its switch and its battery
+  any fault is detected
+
+  FUNCTION
+  19 Warn everyone nearby that high  20 Ready-to-drive
+  buzzer
+  sound board and
+  21 Dashboard:  panel, LEDs, buttons
+  and display board
+  voltage is live
+
+
+  22 Low-voltage batteries and the two
+  master switches
+  23 Wiring harness and connectors,
+  high and low voltage
+  24 Frame, impact attenuator,
+  bodywork and sidepods
+
+
+  25 Suspension,
+  tyres
+  steering, wheels and
+  26 Brakes: pedal box, master
+  cylinders, calipers, discs
+  27 Seat, driver’s harness and firewall
+
+
+  28 Firmware on the car’s
+  microcontroller boards
+  29 Accumulator charger  30 The driver
+
+
+  REASONS FOR PUTTING ELEMENTS TOGETHER  Ulrich, Eppinger and Yang’s eight criteria, and Jackson’s
+
+Geometric integration and precision · parts that must be located  Function sharing · one physical part can do several of the functions
+precisely against each other
+
+Capabilities of vendors · one trusted supplier knows how to make  Similarity of design or production technology · same technology,
+them  e.g. all electronics on one board
+
+Localization of change · what will change often is kept on its own  Accommodating variety · what varies between versions is kept on
+  its own
+
+Enabling standardization · what is reused in other products is kept  Portability of the interfaces · electrical links travel easily;
+together  mechanical ones tie parts together
+
+Shared function · the elements do one job together (Jackson’s columns)
+
+
+
+ENGR 302 · Systems Engineering and Project Management  Lecture 23 · Initial system architecture, part 1
+Sheet A · Your architecture  SHEET A · BACK
+Exercise A · the boxes
+
+
+  Your architecture of EV-4. One box per subsystem. Every box gets a name that says what it does, its card numbers, a
+  one-line mission, and the reason its cards belong together (a criterion from the front, or a shared function).
+
+
+ Name  Name  Name
+ Running gear (example)
+ Cards  Cards  Cards
+ 25, 26
+  Mission: what this box is for  Mission: what this box is for
+ Mission: what this box is for
+ Support, steer and stop the car
+ Reason it holds together
+ Geometric integration and precision:  Reason it holds together  Reason it holds together
+ wheels, steering and brakes meet at
+ the uprights
+ Name  Name  Name
+
+ Cards  Cards  Cards
+
+ Mission: what this box is for  Mission: what this box is for  Mission: what this box is for
+
+
+
+ Reason it holds together  Reason it holds together  Reason it holds together
+
+
+
+ Name  Name  Name
+
+ Cards  Cards  Cards
+
+ Mission: what this box is for  Mission: what this box is for  Mission: what this box is for
+
+
+
+ Reason it holds together  Reason it holds together  Reason it holds together
+
+
+
+ Name  Name  Name
+
+ Cards  Cards  Cards
+
+ Mission: what this box is for  Mission: what this box is for  Mission: what this box is for
+
+
+
+ Reason it holds together  Reason it holds together  Reason it holds together
+
+
+
+  Outside the car’s boundary, on purpose. Card numbers, and what crosses the boundary to each.
+
+
+
+
+  THE FOUR CHECKS  last 2 minutes
+
+
+☐ Every element has a home · each function and each part sits in  ☐ Every home has a reason · a mission, and the criterion that
+exactly one box, or outside the boundary on purpose  holds its elements together
+☐ Every box has an owner · including the ones that span others:  ☐ Look where things hide · structure, power, safety, wiring,
+safety, power, wiring  firmware, people
+
+ENGR 302 · Systems Engineering and Project Management  Lecture 23 · Initial system architecture, part 1
+  Name
+Sheet B · Where the team filed them  SHEET B
+Exercise B · do not turn to this sheet until Exercise B
+
+
+  Exercise B · 4 minutes · in pairs. Where FERN’s own bill of materials files each card. Each entry is cost system ·
+  assembly. “FR · Mounts” is the frame assembly called “Mounts Integral to Frame”. Compare with your boxes on Sheet
+  A.
+
+BR Brakes · EL Electrical · EN Engine and Drivetrain · FR Frame and Body · MS Miscellaneous · ST Steering · SU Suspension · WT Wheels and Tyres
+
+  Card  Where the team’s parts list files it
+  1  Store electrical energy for driving  not in the parts list
+  2  672 cells: 84 modules in 4 segments, with housings and  EL · HV Battery; FR · Bodywork (container protection panels)
+  container
+  3  Management system: master board and four slave boards  EL · HV Battery
+  4  AIRs, pre-charge resistor and service disconnect  EL · HV Battery; EL · Power Distribution (disconnect); FR · Mounts (disconnect)
+  5  Insulation monitor (Bender IR155)  EL · HV Battery
+  6  Convert electrical energy into torque at the wheels  not in the parts list
+  7  Motor controller (Cascadia PM100DX) and current sensor  EL · Power Distribution
+  8  Motor (Emrax 208)  EN · Other; FR · Mounts
+  9  Chain, sprockets and differential  EN · Chain / Belt; EN · Differential; EN · Other (motor sprocket); FR · Mounts
+ 10  Radiator, pump and coolant hoses  EN · Radiator; EN · Coolant; FR · Mounts
+ 11  Remove heat from the motor and the motor controller  not in the parts list
+ 12  Pedal position sensors (three linear potentiometers)  FR · Pedal Box
+ 13  Brake pressure sensor  BR · Brake Lines
+ 14  Brake system plausibility device (BSPD) board  EL · ECM / Engine Electronics
+ 15  Shutdown buttons: left, right and on the dashboard  MS · Misc. Panels; EL · Dash Panel
+ 16  Inertia switch and brake over-travel switch  EL · Kill Switch; FR · Pedal Box; FR · Mounts
+ 17  Open the shutdown circuit when any fault is detected  not in the parts list
+ 18  Tractive system active light (TSAL), its switch and its  EL · Indicator Lights; EL · ECM; EL · LV Battery (its battery); MS · Misc. Panels;
+  battery  FR · Mounts
+ 19  Warn everyone nearby that high voltage is live  not in the parts list
+ 20  Ready-to-drive sound board and buzzer  EL · ECM / Engine Electronics; EL · Indicator Lights
+ 21  Dashboard: panel, LEDs, buttons and display board  EL · Dash Panel; EL · ECM (display board); FR · Mounts
+ 22  Low-voltage batteries and the two master switches  EL · LV Battery; EL · Power Distribution (controller battery); MS · Misc. Panels;
+  FR · Mounts
+ 23  Wiring harness and connectors, high and low voltage  EL · Wire Harness / Connectors
+ 24  Frame, impact attenuator, bodywork and sidepods  FR · Frame, Impact Attenuator, Bodywork, Sidepod
+ 25  Suspension, steering, wheels and tyres  SU; ST; WT; FR · Mounts
+ 26  Brakes: pedal box, master cylinders, calipers, discs  BR; FR · Pedal Box
+ 27  Seat, driver’s harness and firewall  MS · Seats, Driver’s Harness, Firewall; FR · Mounts
+ 28  Firmware on the car’s microcontroller boards  EL · ECM, as two “Programming” process lines only
+ 29  Accumulator charger  not in the parts list
+ 30  The driver  not in the parts list
+
+1 Which of your boxes reach three or more of the team’s cost systems?
+
+
+2 Which cards does the parts list never mention?
+
+
+3 One sentence: what is the team’s list good for, and what can it not tell you?
+
+
+
+
+ENGR 302 · Systems Engineering and Project Management  Lecture 23 · Initial system architecture, part 1
+

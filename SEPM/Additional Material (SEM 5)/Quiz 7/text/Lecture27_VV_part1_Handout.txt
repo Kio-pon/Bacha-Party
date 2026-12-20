@@ -1,0 +1,76 @@
+One switch-on run of EV-4                                                                                                                                                                 HANDOUT
+Lecture 27 activity · on Canvas · alone · 11 minutes
+
+
+   The run. The car is complete. The pack is fully charged. The low-voltage supply is normal. Instruments log every current and voltage. The driver switches the car on. The
+   Accumulator's lane is tinted.
+
+
+
+
+ Accumulator action                     What it does
+ Check the cells                        The battery management system (BMS) checks every cell's voltage and temperature, and the pack current.
+ Check the insulation                   The insulation monitoring device (IMD) checks the high voltage is not leaking to the chassis.
+ Start the pre-charge                   One AIR and a pre-charge relay close, so current flows through a resistor into the drive's capacitors.
+ Sense the DC link voltage              It watches the voltage on the drive side of the AIRs.
+ Wait for the DC link to charge         It waits until the drive side is nearly at pack voltage.
+ Close the second AIR                   The full pack is connected to the drive.
+
+
+
+
+ENGR 302 · Systems Engineering and Project Management                                                                                                   Lecture 27 · Verification and validation, part 1
+The 30 checks on the Accumulator                                                                                                    HANDOUT
+Keep this for Lectures 28 to 30
+
+
+   The Accumulator's 30 checks from Lecture 26: one functional requirement per action (tinted), and the 22 technical
+   parameters, each with its worst case. Canvas Q3 asks about nine of them.
+
+
+  This run                                        Same run, other conditions                    Another run
+  The switch-on run, set up as on page 1,         The switch-on run measures it, but this       It needs a different scenario: a stop, a
+  proves it.                                      set-up is not its worst case.                 fault, a long drive.
+
+ Action                                  Check                                                Worst case (Lecture 26)
+ Check the cells                         Functional requirement: the action happens
+                                         Lowest cell voltage allowed (V)                      Late in endurance, under load
+                                         Highest cell voltage allowed (V)                     Fully charged
+                                         Cell temperature limit (°C)                          End of endurance, hot day, high current
+                                         Pack current allowed (A)                             Late in endurance, at full power
+                                         Longest a critical value may last before the TS is   None: set by a rule
+                                         switched off (ms)
+                                         Current drawn from LV power (A)                      Lowest LV supply voltage
+ Check the insulation                    Functional requirement: the action happens
+                                         Insulation resistance the IMD accepts (Ω)            Highest TS voltage: fully charged
+                                         Time for the IMD to report a fault (s)               None: set by a rule
+ Start the pre-charge                    Functional requirement: the action happens
+                                         Peak pre-charge current (A)                          Fully charged: the whole pack voltage
+                                                                                              across the resistor
+                                         Energy the pre-charge resistor absorbs (J)           Fully charged
+                                         Coil current to close the AIR (A)                    Lowest LV supply voltage, hot coil
+ Sense the DC link voltage               Functional requirement: the action happens
+                                         Voltage that triggers HV live (V)                    None: a threshold set by a rule
+ Wait for the DC link to charge          Functional requirement: the action happens
+                                         Voltage that ends the wait (V)                       None: a threshold set by a rule
+                                         Pre-charge time (s)                                  The largest capacitance at the drive (not the
+                                                                                              voltage)
+ Close the second AIR                    Functional requirement: the action happens
+                                         Continuous current (A)                               Low charge: about 252 V late in a run, at 48
+                                                                                              kW
+                                         Peak current (A)                                     Low charge, at the 68 kW peak
+                                         Pack voltage (V)                                     Both ends: 352.8 V for parts, the low end
+                                                                                              for current
+                                         Energy stored for the endurance event (kWh)          The whole event at race pace, on a hot day
+ Open the AIRs                           Functional requirement: the action happens
+                                         Time to open the AIRs (ms)                           None of its own: set by the AIRs chosen
+                                         Current the AIRs must break while opening (A)        Late in endurance, at full power
+ Discharge the TS                        Functional requirement: the action happens
+                                         Time to fall below 60 V after the loop opens (s)     Fully charged: the most voltage to discharge
+                                         Energy the discharge resistor absorbs (J)            Fully charged
+
+
+
+
+ENGR 302 · Systems Engineering and Project Management                                              Lecture 27 · Verification and validation, part 1
+

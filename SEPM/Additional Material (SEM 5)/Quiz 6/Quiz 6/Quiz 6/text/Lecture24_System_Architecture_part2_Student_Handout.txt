@@ -1,0 +1,86 @@
+  Name
+Who does what?  SHEET · FRONT
+Exercise · from switch-on to ready to drive
+
+
+  Exercise · 15 minutes · in pairs. 1 (7 min) Draw cards 4 to 11 as action blocks, each on the branch of the box that
+  does it. A card that needs two boxes becomes two actions. 2 (6 min) Draw every I/O between branches: from the
+  action that makes it to the action that waits for it. Write its type, E, M or I. 3 (2 min) Write TS active and ready to drive
+  under the action that reaches each. Circle the I/O you would least like to get wrong.
+  The back is the action diagram, turned sideways. Cards 1 to 3 and their two I/Os are drawn for you as the pattern.
+
+
+  THE ELEVEN CARDS, IN TIME ORDER  switch-on to ready to drive
+
+1  Turn the low-voltage master switch on  7  Pre-charge the motor controller to at least 95% of pack
+  voltage
+2  Power the electronics from the low-voltage batteries
+  8  Warn everyone nearby that high voltage is live
+3  Check every cell and the insulation; report OK
+  9  Close the second AIR; let the driver know the car is ready
+4  Turn the tractive-system master switch on
+  10  Hold the brake and press the start button
+5  Press TS on in the cockpit; energise the AIR coils
+  11  Enter ready to drive: sound the buzzer and enable torque
+6  Close one AIR and the pre-charge relay
+
+
+  THE SIX BRANCHES  last lecture’s boxes, plus the people outside
+
+  Driver and crew  One external asset: the people outside the car’s boxes. The crew turns the master switches; the
+  driver presses TS on and start, brakes, drives.
+
+  Driver interface and indicators  TSAL, ready-to-drive buzzer board with the start button, dashboard lights.
+  Low-voltage power  Low-voltage batteries and the low-voltage master switch.
+  Shutdown and safety  The shutdown loop: TS master switch, buttons, inertia and over-travel switches, BSPD, brake
+  pressure sensor, the TS on button, the AIR coil drive.
+
+  Accumulator  Cells, management system boards, AIRs, pre-charge relay and resistor, insulation monitor, voltage
+  measurement.
+  Electric drive  Motor controller (its capacitors, its DC current sensor), motor, chain, pedal sensors.
+
+
+  THREE TYPES OF I/O  Jackson’s interface rows
+
+
+  E Energy transfer  M Material transfer  I Information event
+  power, force, heat  a thing that moves: paper, coolant, a ball  a signal, a message, a state change
+
+
+  WHERE THE PARTS ARE  badges are the card numbers above
+
+
+
+
+ENGR 302 · Systems Engineering and Project Management  Lecture 24 · Initial system architecture, part 2
+Switch-on, as an action diagram  SHEET · BACK
+Exercise · turn the sheet sideways
+  Action blocks: draw each card as a box on the branch of the box that does it, with its card number; split a card that needs two boxes. I/Os: draw a slanted box between two
+  branches, a dashed line from the action that makes it, an arrow into the action that waits for it, and E, M or I in its corner. States: write TS active and ready to drive under the
+  action that reaches each. Slots are only a guide to order, Jackson’s rows turned sideways; two actions on different branches may share a slot. A quick slanted box is enough for an
+  I/O.
+  slot  1  2  3  4  5  6  7  8  9  10  11  12  13  14
+  1
+  Driver and crew  Turn the LV
+  switch on
+  Driver interface
+  and indicators
+  I  LV switch
+  on
+  Low-voltage  2
+  power  Power the
+  electronics
+  LV on
+ Start  End
+  Shutdown and
+  safety
+  E
+  LV power
+  3
+  Accumulator  Check cells
+  and
+  insulation
+  Electric drive
+For every action ask: what is it waiting for? If the answer is on another branch, draw that I/O. Circle the one I/O you would least like to get wrong, and be ready to say why.
+ENGR 302 · Systems Engineering and Project Management  Lecture 24 · Initial system architecture, part 2
+

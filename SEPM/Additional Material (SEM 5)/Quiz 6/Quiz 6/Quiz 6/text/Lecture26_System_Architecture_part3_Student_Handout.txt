@@ -1,0 +1,148 @@
+  Name
+How well?  SHEET · FRONT
+Exercise · the Accumulator’s numbers and their worst cases
+
+
+  Exercise · in pairs · we go one action at a time. Parts 1 and 2 on this side, one action at a time: 45 seconds on each,
+  then its answer comes up on the screen and we move on. Part 3 on the back (3½ minutes). Use the four questions and the
+  list of what varies. Sheet 2 shows the Accumulator’s part of both action diagrams.
+
+
+  SKILL 1 · ASK EACH ACTION FOUR QUESTIONS  look at what goes in and out; some answers are not numbers: say so
+
+
+ How much?  How fast?  How long?  Within what limits?
+ current, voltage, pressure,  response time, rate, speed  duration, persistence,  what a rule, or the
+ force, energy  endurance  surroundings, allow
+
+SKILL 2 · What varies on EV-4 while it runs. For each number, which end makes it hardest?
+Charge: 352.8 V fully charged, falling to about 252 V late in a run  Power: the controller may draw up to 48 kW continuous, 68 kW peak
+under load (210 V at the cells’ cut-off)  (spec sheet)
+Temperature: cool at the start; cells allowed up to 60 °C (EV5.8.5)  Time: the start of the endurance event, or its end
+The arrow “HV DC, full pack voltage” means both AIRs are closed. It does not mean fully charged.
+
+  AIR accumulator isolation relay: the main high-voltage switch, one on  TS tractive system: everything at high voltage
+  each pole
+  Loop the shutdown circuit: open it and the AIRs open  BMS, AMS the accumulator’s management system, watching every cell
+  (the arrow says BMS, the rules AMS)
+  IMD insulation monitoring device: checks the high voltage is isolated from  Pre-charge charging the drive’s capacitors through a resistor before the
+  the chassis  second AIR closes
+
+
+  PARTS 1 AND 2 · THE ACCUMULATOR’S EIGHT ACTIONS  an action may give more than one number, or none: say so
+
+ Action  Question  Technical parameter (unit)  Worst case: which end of what?
+ 3a Check the cells
+ in: LV power (from Low-voltage power) · out: BMS OK
+ (to Shutdown and safety)
+
+
+
+
+ 3b Check the insulation
+ in: nothing · out: IMD OK (to Shutdown and safety)
+
+ 6 Start the pre-charge
+ in: close (coil current) (from Shutdown and safety) ·
+ out: pre-charge current (to Electric drive)
+
+ 8a Sense the DC link voltage
+ in: nothing · out: HV live (to Driver interface and
+ indicators)
+
+ 7b Wait for the DC link to charge
+ in: nothing · out: nothing
+
+ 9a Close the second AIR
+ in: nothing · out: pre-charge done (to Driver interface
+ and indicators); HV DC, full pack voltage (to Electric
+ drive)
+
+ Open the AIRs
+ in: loop open (from Shutdown and safety) · out:
+ nothing
+
+ Discharge the TS
+ in: nothing · out: TS discharged (to Driver interface
+ and indicators)
+
+
+
+
+ENGR 302 · Systems Engineering and Project Management  Lecture 26 · Initial system architecture, part 3
+How much current?  SHEET · BACK
+Exercise · cell to pack, and Part 3
+
+
+  THE ACCUMULATOR, CELL TO PACK  series adds volts; parallel adds amps
+
+
+
+
+Cell: Samsung INR18650-25R: 3.6 V nominal, 4.2 V full, 2.5 V cut-off,  Module: 8 cells in parallel, in a 3D-printed housing
+2.5 Ah, 20 A continuous, 45 g
+Segment: 21 modules in series, 88.2 V full  Pack: 4 segments in series: 84 in series, 8 in parallel, 672 cells
+The drive’s demand: the controller may draw up to 48 kW  Protection: main fuse 200 A; HV cable 500 A, 1000 V
+continuous, 68 kW peak (spec sheet)
+
+  PART 3 · THE CONTINUOUS CURRENT TO THE DRIVE, IN FIVE STEPS  current = power ÷ voltage
+
+ Step  Answer
+ 1 · Anchor
+ What fixes the number? A rule, the box at the other end, a
+ share of a total, or physics.
+
+ 2 · Relation
+ The equation that links the anchor to the current.
+
+ 3 · Worst case
+ Which pack voltage makes the current hardest to supply? Say
+ why.
+
+ 4 · Value
+ The arithmetic, so anyone can repeat it.
+
+ 5 · Margin, or an open item
+ Move the value the safe way and say why, or say what is still
+ unknown.
+
+ Pack state  V per cell  Pack voltage  Current for 48 kW
+ Fully charged  4.2 V
+
+ Nominal  3.6 V
+
+ The hardest pack state (your
+ choice, with a reason)
+ The cells allow (8 × 20 A)
+
+
+ Open item: what is missing  Who answers it  Risk if it goes wrong
+
+
+
+
+Owners: Electrical (circuits, the management system, motor and controller) or Mechanical · Powertrain (container, motor, drivetrain). Rules you
+may need: EV4.10.2 (60 V); EV5.7.1 (95%); EV5.8.5 (cells at most 60 °C); EV5.8.7 (AMS: 500 ms for voltage and current, 1 s for temperature);
+EV6.1.5 (below 60 V within 5 s).
+
+ENGR 302 · Systems Engineering and Project Management  Lecture 26 · Initial system architecture, part 3
+The Accumulator’s actions  SHEET 2
+Exercise · from last lecture’s two action diagrams
+
+  SWITCH-ON SCENARIO  six Accumulator actions: 3a, 3b, 6, 8a, 7b, 9a
+
+
+
+
+  BSPD SCENARIO  two Accumulator actions  How to read it. These are the Accumulator’s part of last lecture’s two action diagrams (slides 6 and 7). Its
+  lane, tinted, is complete; other lanes show only the actions that exchange something with it. Each block in the
+  tinted lane is one functional requirement of the Accumulator. A green parallelogram is an I/O between two
+  actions: what goes in or comes out, which is where you look for the quantity. E is energy or matter, I is
+  information; the outlined ones touch the Accumulator. The BSPD scenario starts with the TS active: the driver
+  brakes hard while a stuck pedal sensor keeps the motor powered.
+
+
+
+
+ENGR 302 · Systems Engineering and Project Management  Lecture 26 · Initial system architecture, part 3
+
