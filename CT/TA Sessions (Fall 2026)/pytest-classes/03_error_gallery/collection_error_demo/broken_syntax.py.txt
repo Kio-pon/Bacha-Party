@@ -1,0 +1,25 @@
+# -----------------------------------------
+# WHAT THIS FILE TEACHES
+# -----------------------------------------
+# This file is DELIBERATELY broken. It has a .txt on the end so it does not
+# wreck every other run. Copy it to test_broken_syntax.py to see the error,
+# then delete the copy.
+
+
+# -----------------------------------------
+# VARIABLES
+# -----------------------------------------
+marks = 90
+
+
+# -----------------------------------------
+# COMPUTATIONAL LOGIC AND OUTPUT
+# -----------------------------------------
+def test_grade():
+    if marks >= 90:
+    grade = "A"          # <-- IndentationError: this line must be indented
+    assert grade == "A"
+
+
+def test_missing_bracket():
+    assert len([1, 2, 3] == 3    # <-- SyntaxError: bracket never closed
